@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////////
+// التصنيفات الرئيسية (Categories)
+//////////////////////////////////////////////////////
+model Category {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String        @unique
+  slug      String        @unique // slug يكون بالإنجليزي عشان URLs
+  image     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  subcategories SubCategory[]
+  attributes     Attribute[] // كل Category لها مجموعة من الخصائص المشتركة
+}
+
+//////////////////////////////////////////////////////
+// الفئات الفرعية (SubCategories)
+//////////////////////////////////////////////////////
+model SubCategory {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  slug        String        @unique
+  image       String?
+  categoryId  String        @db.Uuid
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products   Product[]
+  filterableOptions SubCategoryAttributeOption[] // العلاقة مع الفلاتر المسموح بها فقط
+}
+
+//////////////////////////////////////////////////////
+// العلامات التجارية (Brands)
+//////////////////////////////////////////////////////
+model Brand {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique
+  slug      String    @unique
+  logo      String?
+  website   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products  Product[]
+}
+
+//////////////////////////////////////////////////////
+// المنتجات (Products)
+//////////////////////////////////////////////////////
+model Product {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  slug          String     @unique
+  description   String?
+  shortDesc     String?
+  sku           String     @unique
+  price         Decimal    @db.Decimal(10, 2)
+  discount      Decimal?   @db.Decimal(10, 2) // الخصم
+  salePrice     Decimal?   @db.Decimal(10, 2) // السعر بعد الخصم (يُحسب عند الإدخال)
+  stock         Int        @default(0)
+  isActive      Boolean    @default(true)
+  isFeatured    Boolean    @default(false)
+  subcategoryId String     @db.Uuid
+  brandId       String?    @db.Uuid
+  images        String[]   // ✅ الصور كمصفوفة روابط بدلاً من جدول
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  subcategory   SubCategory   @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+  brand         Brand?        @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  attributes    ProductAttribute[]
+  orderItems    OrderItem[]
+}
+
+//////////////////////////////////////////////////////
+// الخصائص العامة (Attributes) الخاصة بكل Category
+//////////////////////////////////////////////////////
+model Attribute {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String         // مثال: اللون، التغليف
+  slug        String         // بالإنجليزي: color, packaging
+  type        AttributeType    @default(SELECT)// نوع الخصية: SELECT, TEXT, ...
+  categoryId  String         @db.Uuid
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  category Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  options  AttributeOption[]
+  productAttributes ProductAttribute[]
+}
+
+//////////////////////////////////////////////////////
+// الخيارات الممكنة لكل Attribute (Attribute Options)
+//////////////////////////////////////////////////////
+model AttributeOption {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attributeId String   @db.Uuid
+  value       String   // القيمة الداخلية
+  displayName String   // اسم العرض في الفلترة
+  createdAt   DateTime @default(now())
+
+  attribute Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  usedIn     SubCategoryAttributeOption[] // العلاقة مع الفئات الفرعية المسموح بها
+}
+
+//////////////////////////////////////////////////////
+// الربط بين الفئة الفرعية والـ Attribute Options المسموح تصفيتها
+//////////////////////////////////////////////////////
+model SubCategoryAttributeOption {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subcategoryId   String            @db.Uuid
+  optionId        String            @db.Uuid
+
+  subcategory     SubCategory       @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+  option          AttributeOption   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([subcategoryId, optionId])
+}
+  
+//////////////////////////////////////////////////////
+// ربط كل منتج بالـ Attribute Values بتاعته (ProductAttribute)
+//////////////////////////////////////////////////////
+model ProductAttribute {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId   String   @db.Uuid
+  attributeId String   @db.Uuid
+  value       String
+  numericValue Float?  // لو في رينج أو قيم رقمية
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, attributeId])
+}
+
+//////////////////////////////////////////////////////
+// المستخدمين (Users)
+//////////////////////////////////////////////////////
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String    @default("NO_Name")
+  phoneNumber  String    @unique
+  image        String?
+  password     String?
+  role         UserRole    @default(User)
+  address      Json?     @db.Json
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  Cart         Cart[]
+  Order        Order[]
+}
+
+//////////////////////////////////////////////////////
+// الكارت (Cart)
+//////////////////////////////////////////////////////
+model Cart {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String?   @db.Uuid
+  sessionCartId   String
+  items           Json[]    @default([]) @db.Json
+  totalItemsPrice Decimal   @db.Decimal(12, 2)
+  createdAt       DateTime  @default(now())
+
+  user            User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+//////////////////////////////////////////////////////
+// الطلبات (Orders)
+//////////////////////////////////////////////////////
+model Order {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String      @db.Uuid
+  shippingAddress Json?      @db.Json
+  phoneNumber    String
+  totalPrice     Decimal     @db.Decimal(12, 2)
+  isPaid         Boolean     @default(false)
+  paidAt         DateTime?   @db.Timestamp(6)
+  isDelivered    Boolean     @default(false)
+  deliveredAt    DateTime?   @db.Timestamp(6)
+  createdAt      DateTime    @default(now())
+
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItems     OrderItem[]
+}
+
+//////////////////////////////////////////////////////
+// تفاصيل الطلب (Order Items)
+//////////////////////////////////////////////////////
+model OrderItem {
+  orderId   String  @db.Uuid
+  productId String  @db.Uuid
+  quantity  Int
+  price     Decimal @db.Decimal(12, 2)
+  name      String
+  slug      String
+  image     String
+
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([orderId, productId])
+}
+
+//////////////////////////////////////////////////////
+// أنواع الخصائص (AttributeType)
+//////////////////////////////////////////////////////
+enum AttributeType {
+  SELECT   // قيم محددة يمكن الاختيار منها (Color, Brand)
+  RANGE    // قيم رقمية (مثل السعر أو الوزن)
+  TEXT     // إدخال نصي
+  BOOLEAN  // نعم / لا
+}
+
+enum UserRole {
+  User
+  DATA_ENTRY
+  ADMIN
+}
