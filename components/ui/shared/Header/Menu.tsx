@@ -1,48 +1,58 @@
 import { Button } from "@/components/ui/button";
 
 import Link from "next/link";
-import { EllipsisVertical, ShoppingCart } from "lucide-react";
+import AccountMangment from "./UserButton";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import ModeToggle from "./ModeToggle";
-import UserButton from "./UserButton";
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuList,
+} from "../../navigation-menu";
+import { CategoryNavItem } from "../Navigation/CategoryNavItem";
+import MobileNavigation from "../Navigation/Mobile/MobileNavigation";
+import AccountManagementNavAccordion from "../Navigation/Mobile/AccountManagementNavAccordion";
+import { auth } from "@/auth";
 
-const Menu = () => {
+const Menu = async () => {
+  const session = await auth();
   return (
-    <div className="flex justify-end gap-3">
-      <nav className="hidden md:flex w-full max-w-xs gap-1">
-        <ModeToggle />
-        <Button asChild variant="ghost">
-          <Link href="/cart">
-            <ShoppingCart /> العربة
-          </Link>
-        </Button>
-        <UserButton />
-      </nav>
-      <nav className="md:hidden">
-        <Sheet>
-          <SheetTrigger className="align-middle">
-            <EllipsisVertical />
-          </SheetTrigger>
-          <SheetContent className="flex flex-col items-start">
-            <SheetTitle>Menu</SheetTitle>
-            <ModeToggle />
-            <Button asChild variant="ghost">
-              <Link href="/cart">
-                <ShoppingCart /> العربة
+    <>
+      <NavigationMenu className="hidden lg:flex w-full max-w-xs gap-1 items-center justify-start">
+        <NavigationMenuList>
+          {/* Cart */}
+          {/* <Button asChild variant="ghost" className="text-md">
+            <Link href="/cart" className="flex items-center gap-1">
+              <ShoppingCart className="h-4 w-4" />
+              <span>العربة</span>
+            </Link>
+          </Button> */}
+          {/* User */}
+          <AccountMangment />
+          {/* NavigationMenu (Categories) */}
+          <CategoryNavItem />
+          {/* Brands */}
+          <NavigationMenuItem>
+            <Button asChild variant="ghost" className="text-md">
+              <Link href="/brands" className="flex items-center gap-1">
+                <span>العلامات التجارية</span>
               </Link>
             </Button>
-            <UserButton />
-            <SheetDescription></SheetDescription>
-          </SheetContent>
-        </Sheet>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <Button asChild variant="ghost" className="text-md">
+              <Link href="/today-offers" className="flex items-center gap-1">
+                <span>عروض اليوم</span>
+              </Link>
+            </Button>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+
+      <nav className="lg:hidden">
+        <MobileNavigation>
+          <AccountManagementNavAccordion session={session} />
+        </MobileNavigation>
       </nav>
-    </div>
+    </>
   );
 };
 

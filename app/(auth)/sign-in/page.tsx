@@ -29,14 +29,14 @@ const SignInPage = async (props: {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className="w-full max-w-lg mx-auto">
       <Card>
         <CardHeader className="space-y-4">
-          <Link href="/" className="flex-center">
+          <Link href="/" className="flex-center mb-3">
             <Image
-              src="/images/logo.svg"
-              width={100}
-              height={100}
+              src="/images/Shawky_logo.png"
+              width={180}
+              height={180}
               alt={`${APP_NAME} logo`}
               priority={true}
             />

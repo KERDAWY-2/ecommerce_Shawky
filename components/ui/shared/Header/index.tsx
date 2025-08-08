@@ -4,29 +4,23 @@ import Link from "next/link";
 
 import Menu from "./Menu";
 import Search from "./Search";
-import { auth } from "@/auth";
-
 async function Header() {
-  const session = await auth();
   return (
-    <header className="w-full border-b">
-      <div className="wrapper flex-between">
+    <header className="border-b ">
+      <div className="py-4 flex-between px-2 ">
         <div className="flex-start">
           <Link href="/" className="flex-start mr-4">
             <Image
-              src="/images/logo.svg"
+              src="/images/Shawky_logo.png"
               alt={`${APP_NAME} logo`}
-              height={48}
-              width={48}
+              height={192}
+              width={192}
               priority
             />
-            <span className="hidden lg:block font-bold text-2xl mr-3">
-              {APP_NAME}
-            </span>
           </Link>
         </div>
         <div>
-          <Search userId={session?.user.id} />
+          <Search />
         </div>
         <Menu />
       </div>

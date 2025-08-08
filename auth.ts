@@ -15,6 +15,7 @@ import { prisma } from "./db/prisma";
 
 export const config: NextAuthConfig = {
   adapter: PrismaAdapter(prisma),
+  trustHost: true,
 
   // === 1. Authentication Providers ===
   providers: [
@@ -118,7 +119,32 @@ export const config: NextAuthConfig = {
     },
 
     // B. Control access to protected routes and put session cart id to match the user after logged in to it
-    async authorized({ request }) {
+    async authorized({ auth, request }) {
+      // Array of regex patterns of paths we want to protect
+      const protectedPaths = [
+        /\/shipping-address/,
+        /\/payment-method/,
+        /\/place-order/,
+        /\/profile/,
+        /\/user\/(.*)/,
+        /\/order\/(.*)/,
+        /\/order-follow\/(.*)/,
+        /\/admin/,
+        /\/delivery$/,
+        /\/delivery/,
+        /\/delivery\/assigned/,
+        /\/delivery\/order\/(.*)/,
+        /\/delivery\/support/,
+        /\/delivery\/history/,
+        /\/support/,
+      ];
+
+      // Get pathname from the req URL object
+      const { pathname } = request.nextUrl;
+
+      // Check if user is not authenticated and accessing a protected path
+      if (!auth && protectedPaths.some((p) => p.test(pathname))) return false;
+
       if (!request.cookies.get("sessionCartId")) {
         const sessionCartId = crypto.randomUUID();
 

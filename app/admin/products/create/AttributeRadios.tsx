@@ -10,7 +10,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ProductFormType } from "@/lib/validatorss";
+import { ProductFormType } from "@/lib/validators";
 import { useProductFormContext } from "../ProductContext";
 
 export default function AttributeRadios({

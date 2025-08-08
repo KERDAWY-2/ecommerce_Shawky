@@ -25,12 +25,12 @@ export default function SignUpForm() {
   });
 
   const onSubmit: SubmitHandler<SignUpFormData> = async (data) => {
-    try {
-      await signUpUser(data);
-    } catch (err: any) {
+    const res = await signUpUser(data);
+
+    if (!res.success) {
       setError("root", {
         type: "manual",
-        message: err.message || "حدث خطأ غير متوقع",
+        message: res.message || "حدث خطأ غير متوقع",
       });
     }
   };

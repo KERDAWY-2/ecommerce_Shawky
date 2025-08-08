@@ -13,59 +13,81 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
 import CategorySelectors from "./CategorySelectors";
 import AttributeRadios from "./AttributeRadios";
 import getSlug from "speakingurl";
-import { ProductFormType, productSchema } from "@/lib/validatorss";
-import { FormattedNumberInput } from "@/components/FormattedNumberInput";
+import { ProductFormType, productSchema } from "@/lib/validators";
 import { useRouter } from "next/navigation";
-import { createProduct } from "@/lib/actions/CreateProduct";
+import { createOrUpdateProduct } from "@/lib/actions/Data_Entry/CRUDSProduct";
 import { toast } from "@/hooks/use-toast";
 
-export default function CreateProductForm() {
+// Helper function to calculate sale price
+const calculateSalePrice = (price: number, discount: number) => {
+  const newSalePrice = price - price * (discount / 100);
+  return +newSalePrice.toFixed(2);
+};
+
+export default function CreateProductForm({
+  productToEdit,
+}: {
+  productToEdit?: ProductFormType;
+}) {
   const form = useForm<ProductFormType>({
     resolver: zodResolver(productSchema),
-    defaultValues: {
-      name: "sssssssssss",
+    defaultValues: productToEdit || {
+      id: undefined,
+      name: "",
       slug: "",
-      description: "xassaxsxaxasxasxsaxasxasxaxsaxasxsxasx",
-      shortDesc: "ssxaxsaxsaxsxxs",
-      sku: "sssss",
+      description: "",
+      shortDesc: "",
+      sku: "",
       price: 0,
       discount: 0,
       salePrice: 0,
       stock: 0,
-      isActive: true,
-      isFeatured: false,
+      isTodayOffer: false,
       brandId: "",
       subcategoryId: "",
     },
   });
 
-  const price = form.watch("price");
-  const discount = form.watch("discount");
-  const name = form.watch("name");
-
   const router = useRouter();
 
-  // Compute salePrice when price or discount changes
-  useEffect(() => {
-    const newSalePrice = price - price * (discount / 100);
-    form.setValue("salePrice", +newSalePrice.toFixed(2));
-  }, [price, discount, form]);
+  console.log(productToEdit);
 
-  // Auto slug
-  useEffect(() => {
+  // Handle name change - auto generate slug
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const name = e.target.value;
+    form.setValue("name", name);
     if (name?.trim()) {
       form.setValue("slug", getSlug(name, { lang: "ar" }));
     }
-  }, [name, form]);
+  };
+
+  // Handle price change - recalculate sale price
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const price = parseFloat(e.target.value) || 0;
+    const discount = form.getValues("discount");
+
+    form.setValue("price", price);
+    form.setValue("salePrice", calculateSalePrice(price, discount!));
+  };
+
+  // Handle discount change - recalculate sale price
+  const handleDiscountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const discount = parseFloat(e.target.value) || 0;
+    const price = form.getValues("price");
+
+    form.setValue("discount", discount);
+    form.setValue("salePrice", calculateSalePrice(price, discount));
+  };
 
   const onSubmit = async (formData: ProductFormType) => {
-    const result = await createProduct(formData);
+    const result = productToEdit
+      ? await createOrUpdateProduct(formData, true)
+      : await createOrUpdateProduct(formData);
 
     if (result.success) {
       toast({
@@ -79,6 +101,7 @@ export default function CreateProductForm() {
       });
     }
   };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -91,7 +114,7 @@ export default function CreateProductForm() {
               <FormItem>
                 <FormLabel>اسم المنتج</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} onChange={handleNameChange} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -112,6 +135,13 @@ export default function CreateProductForm() {
             )}
           />
         </div>
+
+        {/* Hidden Slug Field */}
+        <FormField
+          control={form.control}
+          name="slug"
+          render={({ field }) => <Input type="hidden" {...field} />}
+        />
 
         {/* Description - Full Row */}
         <FormField
@@ -145,17 +175,57 @@ export default function CreateProductForm() {
 
         {/* Price and Discount - 2x2 Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormattedNumberInput name="price" label="السعر" />
+          <FormField
+            control={form.control}
+            name="price"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>السعر</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    {...field}
+                    onChange={handlePriceChange}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-          <FormattedNumberInput name="discount" label="الخصم (%)" />
+          <FormField
+            control={form.control}
+            name="discount"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>الخصم (%)</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    {...field}
+                    onChange={handleDiscountChange}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
+
         {/* Sale Price and Stock - 2x2 Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormattedNumberInput
+          <FormField
+            control={form.control}
             name="salePrice"
-            label="السعر بعد الخصم"
-            placeholder=""
-            disabled
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>السعر بعد الخصم</FormLabel>
+                <FormControl>
+                  <Input type="number" {...field} disabled />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
 
           <FormField
@@ -173,11 +243,34 @@ export default function CreateProductForm() {
           />
         </div>
 
+        {/* Images Upload */}
+        <FormField
+          control={form.control}
+          name="images"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>صور المنتج</FormLabel>
+              <FormControl>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) =>
+                    field.onChange(Array.from(e.target.files ?? []))
+                  }
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         {/* Category / Subcategory / Brand Selects */}
         <CategorySelectors form={form} />
 
         {/* Attributes with radio buttons */}
         <AttributeRadios form={form} />
+
         <div className="flex justify-end">
           <Button type="submit" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? "جاري الإنشاء..." : "إنشاء المنتج"}

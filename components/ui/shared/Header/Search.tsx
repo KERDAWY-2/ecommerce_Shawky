@@ -63,7 +63,7 @@ import { Input } from "../../input";
 //   }
 // }
 
-const Search = ({ userId }: { userId: string | undefined }) => {
+const Search = () => {
   // const [state, dispatch] = useReducer(reducer, initialState);
   // const searchRef = useRef<HTMLDivElement>(null);
   // const inputRef = useRef<HTMLInputElement>(null);
@@ -236,7 +236,7 @@ const Search = ({ userId }: { userId: string | undefined }) => {
     //   )}
     // </div>
 
-    <Input type="search" />
+    <Input type="search" placeholder="" className="xl:w-96 lg:w-72 w-64" />
   );
 };
 

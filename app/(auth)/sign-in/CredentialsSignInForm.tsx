@@ -23,12 +23,11 @@ const CredentialsSignInForm = () => {
   });
 
   const onSubmit: SubmitHandler<SignInFormData> = async (data) => {
-    try {
-      await signInCredentials(data);
-    } catch {
+    const res = await signInCredentials(data);
+    if (!res.success) {
       setError("root", {
         type: "manual",
-        message: "بيانات تسجيل الدخول غير صحيحة",
+        message: res.message,
       });
     }
   };

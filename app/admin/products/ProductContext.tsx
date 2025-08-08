@@ -1,20 +1,11 @@
 "use client";
 
 import {
-  getAllBrands,
-  getAllCategories,
   getAttributesBySubCategoryId,
   getSubcategoriesByCategoryId,
-} from "@/lib/actions/CreateProduct";
+} from "@/lib/actions/Data_Entry/CRUDSProduct";
 import type { Filter } from "@/types";
-import React, {
-  createContext,
-  useReducer,
-  useContext,
-  useEffect,
-  ReactNode,
-  Dispatch,
-} from "react";
+import React, { createContext, useReducer, useContext, ReactNode } from "react";
 
 // ==================
 // Types
@@ -23,76 +14,42 @@ type Category = { id: string; name: string };
 type Brand = { id: string; name: string };
 type SubCategory = { id: string; name: string };
 
-interface SelectedState {
-  categoryId: string;
-  subcategoryId: string;
-  brandId: string;
-}
-
 interface State {
   categories: Category[];
   brands: Brand[];
   subcategories: SubCategory[];
   attributes: Filter[];
-  selected: SelectedState;
 }
 
 type Action =
-  | { type: "SET_CATEGORIES"; payload: Category[] }
-  | { type: "SET_BRANDS"; payload: Brand[] }
   | { type: "SET_SUBCATEGORIES"; payload: SubCategory[] }
-  | { type: "SET_ATTRIBUTES"; payload: Filter[] }
-  | { type: "SET_SELECTED_CATEGORY"; payload: string }
-  | { type: "SET_SELECTED_SUBCATEGORY"; payload: string }
-  | { type: "SET_SELECTED_BRAND"; payload: string };
+  | { type: "SET_ATTRIBUTES"; payload: Filter[] };
 
-// ==================
-// Reducer
-// ==================
-const initialState: State = {
-  categories: [],
-  brands: [],
+const createInitialState = (
+  categories: Category[],
+  brands: Brand[]
+): State => ({
+  categories,
+  brands,
   subcategories: [],
   attributes: [],
-  selected: {
-    categoryId: "",
-    subcategoryId: "",
-    brandId: "",
-  },
-};
+});
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "SET_CATEGORIES":
-      return { ...state, categories: action.payload };
-    case "SET_BRANDS":
-      return { ...state, brands: action.payload };
     case "SET_SUBCATEGORIES":
-      return { ...state, subcategories: action.payload };
+      return {
+        ...state,
+        subcategories: action.payload,
+        attributes: [], // Clear attributes when subcategories change
+      };
+
     case "SET_ATTRIBUTES":
-      return { ...state, attributes: action.payload };
-    case "SET_SELECTED_CATEGORY":
       return {
         ...state,
-        selected: {
-          ...state.selected,
-          categoryId: action.payload,
-          subcategoryId: "",
-        },
-        attributes: [], // reset attributes if category changes
-        subcategories: [],
+        attributes: action.payload,
       };
-    case "SET_SELECTED_SUBCATEGORY":
-      return {
-        ...state,
-        selected: { ...state.selected, subcategoryId: action.payload },
-        attributes: [],
-      };
-    case "SET_SELECTED_BRAND":
-      return {
-        ...state,
-        selected: { ...state.selected, brandId: action.payload },
-      };
+
     default:
       return state;
   }
@@ -102,7 +59,8 @@ function reducer(state: State, action: Action): State {
 // Context
 // ==================
 type ProductFormContextType = State & {
-  dispatch: Dispatch<Action>;
+  fetchSubcategories: (categoryId: string) => Promise<void>;
+  fetchAttributes: (subcategoryId: string) => Promise<void>;
 };
 
 const ProductFormContext = createContext<ProductFormContextType | undefined>(
@@ -112,48 +70,52 @@ const ProductFormContext = createContext<ProductFormContextType | undefined>(
 // ==================
 // Provider
 // ==================
-export function ProductFormProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+export function ProductFormProvider({
+  children,
+  categories,
+  brands,
+}: {
+  children: ReactNode;
+  categories: Category[];
+  brands: Brand[];
+}) {
+  const [state, dispatch] = useReducer(
+    reducer,
+    createInitialState(categories, brands)
+  );
 
-  // Fetch categories & brands initially
-  useEffect(() => {
-    async function fetchInitialData() {
-      const [cats, brands] = await Promise.all([
-        getAllCategories(),
-        getAllBrands(),
-      ]);
-      dispatch({ type: "SET_CATEGORIES", payload: cats });
-      dispatch({ type: "SET_BRANDS", payload: brands });
-    }
-    fetchInitialData();
-  }, []);
+  // Fetch subcategories
+  const fetchSubcategories = async (categoryId: string) => {
+    if (!categoryId) return;
 
-  // Auto-fetch subcategories when category changes
-  useEffect(() => {
-    async function fetchSubcategories() {
-      if (!state.selected.categoryId) return;
-      const subcats = await getSubcategoriesByCategoryId(
-        state.selected.categoryId
-      );
+    try {
+      const subcats = await getSubcategoriesByCategoryId(categoryId);
       dispatch({ type: "SET_SUBCATEGORIES", payload: subcats });
+    } catch (error) {
+      console.error("Failed to fetch subcategories:", error);
     }
-    fetchSubcategories();
-  }, [state.selected.categoryId]);
+  };
 
-  // Auto-fetch attributes when subcategory changes
-  useEffect(() => {
-    async function fetchAttributes() {
-      if (!state.selected.subcategoryId) return;
-      const attrs = await getAttributesBySubCategoryId(
-        state.selected.subcategoryId
-      );
+  // Fetch attributes
+  const fetchAttributes = async (subcategoryId: string) => {
+    if (!subcategoryId) return;
+
+    try {
+      const attrs = await getAttributesBySubCategoryId(subcategoryId);
       dispatch({ type: "SET_ATTRIBUTES", payload: attrs });
+    } catch (error) {
+      console.error("Failed to fetch attributes:", error);
     }
-    fetchAttributes();
-  }, [state.selected.subcategoryId]);
+  };
 
   return (
-    <ProductFormContext.Provider value={{ ...state, dispatch }}>
+    <ProductFormContext.Provider
+      value={{
+        ...state,
+        fetchSubcategories,
+        fetchAttributes,
+      }}
+    >
       {children}
     </ProductFormContext.Provider>
   );

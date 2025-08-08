@@ -17,29 +17,49 @@ import {
 
 import { UseFormReturn } from "react-hook-form";
 import { useProductFormContext } from "../ProductContext";
-import { ProductFormType } from "@/lib/validatorss";
+import { ProductFormType } from "@/lib/validators";
+import { Loader2 } from "lucide-react";
+import { useTransition } from "react";
 
 export default function CategorySelectors({
   form,
 }: {
   form: UseFormReturn<ProductFormType>;
 }) {
-  const { categories, subcategories, brands, dispatch } =
-    useProductFormContext();
+  const {
+    categories,
+    subcategories,
+    brands,
+    fetchSubcategories,
+    fetchAttributes,
+  } = useProductFormContext();
+
+  const [isSubcategoriesLoading, startSubcategoriesTransition] =
+    useTransition();
+  const [isAttributesLoading, startAttributesTransition] = useTransition();
+
+  const handleCategorySelect = (categoryId: string) => {
+    startSubcategoriesTransition(async () => {
+      await fetchSubcategories(categoryId);
+    });
+  };
+
+  const handleSubcategorySelect = (value: string) => {
+    const subcategoryId = value;
+
+    form.setValue("subcategoryId", subcategoryId);
+
+    startAttributesTransition(async () => {
+      await fetchAttributes(subcategoryId);
+    });
+  };
 
   return (
     <>
       {/* Category - UI only for filtering subcategories */}
       <div>
         <FormLabel>الفئة</FormLabel>
-        <Select
-          onValueChange={(categoryId) => {
-            dispatch({
-              type: "SET_SELECTED_CATEGORY",
-              payload: categoryId,
-            });
-          }}
-        >
+        <Select onValueChange={handleCategorySelect}>
           <SelectTrigger>
             <SelectValue placeholder="اختر الفئة" />
           </SelectTrigger>
@@ -61,15 +81,20 @@ export default function CategorySelectors({
           <FormItem>
             <FormLabel>الفئة الفرعية</FormLabel>
             <Select
-              onValueChange={(value) => {
-                dispatch({ type: "SET_SELECTED_SUBCATEGORY", payload: value });
-                field.onChange(value);
-              }}
+              onValueChange={handleSubcategorySelect}
               value={field.value}
+              disabled={isSubcategoriesLoading}
             >
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="اختر الفئة الفرعية" />
+                  {isSubcategoriesLoading ? (
+                    <div className="flex items-center">
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      جاري التحميل...
+                    </div>
+                  ) : (
+                    <SelectValue placeholder="اختر الفئة الفرعية" />
+                  )}
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -84,6 +109,14 @@ export default function CategorySelectors({
           </FormItem>
         )}
       />
+
+      {/* Loading indicator for attributes */}
+      {isAttributesLoading && (
+        <div className="flex items-center text-sm text-muted-foreground">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          جاري تحميل الخصائص...
+        </div>
+      )}
 
       {/* Brand */}
       <FormField

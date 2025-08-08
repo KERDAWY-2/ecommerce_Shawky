@@ -138,6 +138,7 @@ export function FilterCheckbox({ filter }: Props) {
               className="flex items-center gap-2 text-sm cursor-pointer"
             >
               <Checkbox
+                className="border-black"
                 id={option.id}
                 checked={selectedValues.includes(option.value)}
                 onCheckedChange={() => handleChange(option.value)}

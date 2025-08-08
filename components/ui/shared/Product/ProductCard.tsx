@@ -1,40 +1,106 @@
-import Link from "next/link";
-import { Card, CardContent, CardHeader } from "../../card";
+"use client";
 import Image from "next/image";
-import ProductPrice from "./ProductPrice";
+import Link from "next/link";
+import { Badge } from "../../badge";
+import { Card, CardContent, CardTitle } from "../../card";
 import { Product } from "@/types";
-import StarRating from "@/components/StarRating";
+import ProductDialog from "./ProductModal";
 
-function ProductCard({ product }: { product: Product }) {
-  return (
-    <Card className="w-full max-w-sm ">
-      <CardHeader>
-        <Link href={`product/${product.slug}`}>
-          <Image
-            src={product.images[0]}
-            height={300}
-            width={300}
-            alt="product"
-            priority={true}
-          />
-        </Link>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <div className="text-xs">{product.brand}</div>
-        <Link href={`product/${product.slug}`}>
-          <h2 className="text-sm font-medium">{product.name}</h2>
-        </Link>
-        <div className="flex-between gap-4">
-          <StarRating initialRating={+product.rating} readonly />
-          {product.stock > 0 ? (
-            <ProductPrice value={+product.price} />
-          ) : (
-            <p className="text-destructive">Out Of Stock</p>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
+interface ProductCardProps {
+  product: Product;
+  className?: string;
 }
+
+export const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  className = "",
+}) => {
+  const hasDiscount = !!product.discount && !!product.salePrice;
+
+  const primaryImage = Array.isArray(product.images)
+    ? (product.images[0] as string) || "/placeholder.jpg"
+    : "/placeholder.jpg";
+
+  return (
+    <div className="relative">
+      <ProductDialog slug={product.slug} />
+
+      <Link href={`/product/${product.slug}`} prefetch={false}>
+        <Card
+          className={`overflow-hidden transition-all duration-300 hover:shadow-lg cursor-pointer rounded-md w-full min-w-md md:min-w-lg mx-auto ${className}`}
+        >
+          {/* Today's Offer Badge */}
+          {product.isTodayOffer && (
+            <div className="absolute top-3 right-3">
+              <Badge
+                variant="secondary"
+                className="bg-primary text-yellow-900 font-semibold shadow-md hover:bg-yellow-400 transition-colors text-base px-2 py-1 rounded-pill"
+              >
+                عرض اليوم
+              </Badge>
+            </div>
+          )}
+
+          <div className="relative w-full h-64 overflow-hidden bg-gray-50 p-2 rounded-t-md">
+            <Image
+              src={primaryImage}
+              alt={product.name}
+              fill
+              className="object-cover transition-transform duration-300 hover:scale-105 w-full rounded-md"
+              priority={false}
+            />
+
+            {product.stock === 0 && (
+              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                <Badge variant="destructive" className="text-base font-medium">
+                  نفدت الكمية
+                </Badge>
+              </div>
+            )}
+          </div>
+
+          {/* Product Info */}
+          <CardContent className="pt-2 pb-3 px-3 space-y-2">
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>كود المنتج: {product.sku}</span>
+            </div>
+
+            <CardTitle className="text-lg font-semibold line-clamp-2 text-gray-900">
+              {product.name}
+            </CardTitle>
+
+            <div className="flex justify-end items-center">
+              {hasDiscount ? (
+                <div className="flex flex-col items-end gap-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-base line-through text-muted-foreground">
+                      EGP {Number(product.price).toFixed(2)}
+                    </span>
+                    <span className="text-xl font-bold text-primary">
+                      EGP {Number(product.salePrice).toFixed(2)}
+                    </span>
+                  </div>
+                  <span className="text-sm text-primary font-medium">
+                    خصم {Number(product.discount).toFixed(0)}%
+                  </span>
+                </div>
+              ) : (
+                <span className="text-xl font-bold text-primary">
+                  EGP {Number(product.price).toFixed(2)}
+                </span>
+              )}
+            </div>
+
+            {product.shortDesc && (
+              <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
+                {product.shortDesc}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </Link>
+    </div>
+  );
+};
 
 export default ProductCard;

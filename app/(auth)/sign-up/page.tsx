@@ -29,14 +29,14 @@ const SignUpPage = async (props: {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto" dir="rtl">
+    <div className="w-full max-w-lg mx-auto" dir="rtl">
       <Card>
         <CardHeader className="space-y-4">
-          <Link href="/" className="flex-center">
+          <Link href="/" className="flex-center mb-5">
             <Image
-              src="/images/logo.svg"
-              width={100}
-              height={100}
+              src="/images/Shawky_logo.png"
+              width={180}
+              height={180}
               alt={`${APP_NAME} شعار`}
               priority={true}
             />

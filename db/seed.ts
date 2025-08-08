@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient();
+import { prisma } from "./prisma";
 
 async function main() {
   console.log("🌱 بدء تهيئة قاعدة البيانات...");
@@ -24,7 +23,7 @@ async function main() {
         phoneNumber: "010121221211",
         password:
           "$2b$10$8K1p/a0dclxMKf2zZvd3.uN5QhOF5/KJzZrK7zNgXbNhQJrF0WEfW", // 123456
-        role: "User",
+        role: "USER",
       },
     }),
     prisma.user.create({
@@ -33,7 +32,7 @@ async function main() {
         phoneNumber: "01232323232",
         password:
           "$2b$10$8K1p/a0dclxMKf2zZvd3.uN5QhOF5/KJzZrK7zNgXbNhQJrF0WEfW", // 123456
-        role: "User",
+        role: "USER",
       },
     }),
   ]);
@@ -46,6 +45,8 @@ async function main() {
         name: "أسمنت طرة",
         slug: "tora-cement",
         logo: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=100&h=100&fit=crop",
+        banner:
+          "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=100&h=100&fit=crop",
       },
     }),
     prisma.brand.create({
@@ -53,6 +54,8 @@ async function main() {
         name: "أسمنت السويس",
         slug: "suez-cement",
         logo: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=100&h=100&fit=crop",
+        banner:
+          "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=100&h=100&fit=crop",
       },
     }),
     prisma.brand.create({
@@ -60,6 +63,8 @@ async function main() {
         name: "الأهرام للطوب",
         slug: "ahram-bricks",
         logo: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=100&h=100&fit=crop",
+        banner:
+          "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=100&h=100&fit=crop",
       },
     }),
     prisma.brand.create({
@@ -67,6 +72,8 @@ async function main() {
         name: "العز للحديد",
         slug: "al-ezz-steel",
         logo: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=100&h=100&fit=crop",
+        banner:
+          "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=100&h=100&fit=crop",
       },
     }),
     prisma.brand.create({
@@ -74,6 +81,8 @@ async function main() {
         name: "سيكا مصر",
         slug: "sika-egypt",
         logo: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=100&h=100&fit=crop",
+        banner:
+          "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=100&h=100&fit=crop",
       },
     }),
   ]);

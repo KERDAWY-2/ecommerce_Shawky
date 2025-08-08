@@ -1,11 +1,11 @@
-import { getAllAttributes } from "@/lib/actions/CreateCategory";
-import CreateCategoryForm from "./CreateCategoryForm";
+import CategoryForm from "../CategoryForm";
+import { getAllAttributes } from "@/lib/actions/Data_Entry/CRUDSCategory";
 
 async function CreateCategoryPage() {
   const attributes = await getAllAttributes();
   return (
     <>
-      <CreateCategoryForm attributes={attributes} />
+      <CategoryForm attributes={attributes} />
     </>
   );
 }
