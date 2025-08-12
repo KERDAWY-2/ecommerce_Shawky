@@ -26,12 +26,8 @@ import { formatCurrency } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 
-import { Cart, CartItem } from "@/types";
-import {
-  useCart, // shared cache reader
-  useAddToCart, // optimistic add
-  useRemoveFromCart, // optimistic remove
-} from "@/hooks/cart-hooks";
+import { CartItem } from "@/types";
+import { useCart, useAddToCart, useRemoveFromCart } from "@/hooks/cart-hooks";
 
 /* ------------------------------------------------------------------ buttons */
 function AddButton({
@@ -85,14 +81,12 @@ function RemoveButton({
 }
 
 /* ---------------------------------------------------------------- CartTable */
-const CartTable = ({ cart }: { cart?: Cart | null }) => {
+const CartTable = () => {
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
-  /* if parent supplies cart use it, otherwise subscribe */
-  const { data: liveCart } = useCart(cart === undefined);
-  const currentCart = cart ?? liveCart ?? null;
+  const { data: cart } = useCart();
 
   /* optimistic mutations configured earlier */
   const addMutation = useAddToCart();
@@ -120,7 +114,7 @@ const CartTable = ({ cart }: { cart?: Cart | null }) => {
     });
 
   /* ---------------------------------------- */
-  if (!currentCart || currentCart.items.length === 0) {
+  if (!cart || cart.items.length === 0) {
     return (
       <div className="container max-w-7xl mx-auto px-4 py-8" dir="rtl">
         {/* empty-cart card (unchanged) */}
@@ -163,7 +157,7 @@ const CartTable = ({ cart }: { cart?: Cart | null }) => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
-                <span>المنتجات ({currentCart.items.length})</span>
+                <span>المنتجات ({cart.items.length})</span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -197,7 +191,7 @@ const CartTable = ({ cart }: { cart?: Cart | null }) => {
                   </TableHeader>
 
                   <TableBody>
-                    {currentCart.items.map((item) => (
+                    {cart.items.map((item) => (
                       <TableRow
                         key={item.slug}
                         className="border-b last:border-b-0"
@@ -271,7 +265,7 @@ const CartTable = ({ cart }: { cart?: Cart | null }) => {
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">عدد المنتجات:</span>
                   <span className="font-medium">
-                    {currentCart.items.reduce((a, c) => a + c.quantity, 0)}
+                    {cart.items.reduce((a, c) => a + c.quantity, 0)}
                   </span>
                 </div>
 
@@ -280,17 +274,13 @@ const CartTable = ({ cart }: { cart?: Cart | null }) => {
                 <div className="flex justify-between text-lg font-bold">
                   <span>الإجمالي:</span>
                   <span className="text-primary">
-                    {formatCurrency(currentCart.totalItemsPrice)}
+                    {formatCurrency(cart.totalItemsPrice)}
                   </span>
                 </div>
 
-                <div className="bg-blue-50 p-3 rounded-lg">
-                  <p className="text-sm text-blue-800 font-medium">
-                    طريقة الدفع :
-                  </p>
-                  <p className="text-sm text-blue-700 mt-1">
-                    إنستاباي عبر رقم المالك
-                  </p>
+                <div className="p-3 rounded-lg bg-gray-100">
+                  <p className="text-sm font-medium">طريقة الدفع :</p>
+                  <p className="text-sm mt-1">إنستاباي عبر رقم المالك</p>
                 </div>
               </div>
 

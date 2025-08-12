@@ -6,18 +6,16 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { useTransition } from "react";
-import { Cart, CartItem } from "@/types";
+import { CartItem } from "@/types";
 import { useAddToCart, useRemoveFromCart, useCart } from "@/hooks/cart-hooks";
 
 interface Props {
-  cart?: Cart | null;
   item: CartItem;
 }
 
-export default function AddToCart({ cart, item }: Props) {
+export default function AddToCart({ item }: Props) {
   /* subscribe only if parent did not supply cart */
-  const { data: liveCart } = useCart(cart === undefined);
-  const currentCart = cart ?? liveCart ?? null;
+  const { data: cart } = useCart();
 
   const router = useRouter();
   const { toast } = useToast();
@@ -28,8 +26,7 @@ export default function AddToCart({ cart, item }: Props) {
 
   /* current quantity from the shared optimistic cache */
   const qty =
-    currentCart?.items.find((i) => i.productId === item.productId)?.quantity ??
-    0;
+    cart?.items.find((i) => i.productId === item.productId)?.quantity ?? 0;
 
   const handleAddToCart = () =>
     startTransition(async () => {

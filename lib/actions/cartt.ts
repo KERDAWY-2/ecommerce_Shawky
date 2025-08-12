@@ -1,105 +1,80 @@
-// // lib/actions/cart.ts
-// "use server";
+/* lib/actions/cart.ts - SIMPLE VERSION */
+"use server";
 
-// import { prisma } from "@/db/prisma";
-// import { auth } from "@/auth";
-// import { cookies } from "next/headers";
-// import { CartItem } from "@/types";
-// import { getCartRedis, setCartRedis } from "@/lib/cart/cache";
-// import { scheduleFlush } from "@/lib/cart/flush";
+import { prisma } from "@/db/prisma";
+import { auth } from "@/auth";
+import { cookies } from "next/headers";
+import { Cart, CartItem } from "@/types";
 
-// const sid = async () => (await cookies()).get("sessionCartId")!.value;
+const sid = async () => (await cookies()).get("sessionCartId")!.value;
+const calcTotal = (items: CartItem[]) =>
+  items.reduce((sum, { price, quantity }) => sum + Number(price) * quantity, 0);
 
-// /* ---------------------------------------------------------------- GET */
-// export async function getCart() {
-//   const sessionCartId = await sid();
-//   const userId = (await auth())?.user?.id ?? null;
+export async function getCart(): Promise<Cart> {
+  const sessionCartId = await sid();
+  const userId = (await auth())?.user?.id ?? null;
 
-//   /* 1 — Redis first */
-//   const cached = await getCartRedis(userId, sessionCartId);
-//   if (cached) return cached;
+  let cart = await prisma.cart.findFirst({
+    where: { sessionCartId, userId },
+  });
 
-//   /* 2 — SQL lookup */
-//   let cart = await prisma.cart.findFirst({
-//     where: { sessionCartId },
-//   });
+  if (!cart) {
+    cart = await prisma.cart.create({
+      data: { sessionCartId, userId, items: [], totalItemsPrice: 0 },
+    });
+  }
 
-//   /* 3 — create brand-new row if none exists */
-//   if (!cart) {
-//     cart = await prisma.cart.create({
-//       data: {
-//         sessionCartId,
-//         userId,
-//         items: [],
-//         totalItemsPrice: 0,
-//       },
-//     });
-//   }
+  return JSON.parse(JSON.stringify(cart));
+}
 
-//   /* 4 — warm Redis and return */
-//   await setCartRedis(userId, sessionCartId, cart.items as CartItem[]);
-//   return cart;
-// }
+export async function addToCart(item: CartItem) {
+  const sessionCartId = await sid();
 
-// /* ---------------------------------------------------------------- ADD */
-// export async function addToCart(item: CartItem) {
-//   const sessionCartId = sid();
-//   const userId = (await auth())?.user?.id ?? null;
+  const cart = await getCart();
+  const items = [...cart.items];
 
-//   /* ensure cart exists (creates row + warms Redis if needed) */
-//   const current =
-//     (await getCartRedis(userId, sessionCartId)) ?? (await getCart()).items; // ← fetches & initialises if absent // current is guaranteed to exist now
+  const found = items.find((i) => i.productId === item.productId);
 
-//   /* stock-check (unchanged) */
-//   const productInDB = await prisma.product.findUnique({
-//     where: { id: item.productId },
-//     select: { stock: true },
-//   });
-//   if (!productInDB)
-//     return { success: false, message: "المنتج غير موجود", cart: current };
+  if (found) {
+    found.quantity += 1;
+  } else {
+    items.push({ ...item, quantity: 1 });
+  }
 
-//   const existing = current.find((i) => i.productId === item.productId);
-//   const desiredQ = existing ? existing.quantity + 1 : 1;
-//   if (desiredQ > productInDB.stock)
-//     return {
-//       success: false,
-//       message: `لا يوجد مخزون كافٍ لـ ${item.name}`,
-//       cart: { items: current },
-//     };
+  const total = calcTotal(items);
 
-//   /* mutate Redis copy */
-//   if (existing) existing.quantity++;
-//   else current.push({ ...item, quantity: 1 });
+  await prisma.cart.update({
+    where: { sessionCartId },
+    data: { items, totalItemsPrice: total },
+  });
 
-//   const updated = await setCartRedis(userId, sessionCartId, current);
-//   scheduleFlush(userId, sessionCartId, updated.items, updated.totalItemsPrice);
+  return {
+    success: true,
+    message: "Added",
+    cart: { ...cart, items, totalItemsPrice: total },
+  };
+}
 
-//   return { success: true, message: `تم إضافة ${item.name}`, cart: updated };
-// }
+export async function removeFromCart(productId: string) {
+  const sessionCartId = await sid();
 
-// /* ---------------------------------------------------------------- REMOVE */
-// export async function removeFromCart(productId: string) {
-//   const sessionCartId = sid();
-//   const userId = (await auth())?.user?.id ?? null;
+  const cart = await getCart();
+  const items = [...cart.items];
+  const idx = items.findIndex((i) => i.productId === productId);
 
-//   /* guarantee cart row + Redis key exist */
-//   const current =
-//     (await getCartRedis(userId, sessionCartId)) ?? (await getCart()).items;
+  if (idx === -1) return { success: false, message: "Not found", cart };
 
-//   const idx = current.findIndex((i) => i.productId === productId);
-//   if (idx === -1)
-//     return {
-//       success: false,
-//       message: "المنتج غير موجود في السلة",
-//       cart: { items: current },
-//     };
+  items[idx].quantity === 1 ? items.splice(idx, 1) : (items[idx].quantity -= 1);
+  const total = calcTotal(items);
 
-//   current[idx].quantity === 1
-//     ? current.splice(idx, 1)
-//     : current[idx].quantity--;
+  await prisma.cart.update({
+    where: { sessionCartId },
+    data: { items, totalItemsPrice: total },
+  });
 
-//   const updated = await setCartRedis(userId, sessionCartId, current);
-//   scheduleFlush(userId, sessionCartId, updated.items, updated.totalItemsPrice);
-
-//   return { success: true, message: "تم التحديث", cart: updated };
-// }
+  return {
+    success: true,
+    message: "Updated",
+    cart: { ...cart, items, totalItemsPrice: total },
+  };
+}

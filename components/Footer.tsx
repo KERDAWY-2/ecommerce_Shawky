@@ -33,10 +33,10 @@ function TikTokIcon({ className }: { className?: string }) {
 
 export default function YellowThemedFooter() {
   return (
-    <footer className="bg-gray-900 text-gray-300">
+    <footer className="bg-gray-900 text-gray-300 ">
       {/* Main Footer Content */}
       <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-12 px-6">
-        <div className=" mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className=" mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ">
           {/* Company Info & Logo */}
           <div className="lg:col-span-1">
             <div className="mb-6">
@@ -206,7 +206,7 @@ export default function YellowThemedFooter() {
 
       {/* Bottom Bar */}
       <div className="bg-gray-950 border-t border-gray-800 py-6 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className=" flex flex-col md:flex-row items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg">
               <span className="text-black font-bold text-lg">ش</span>

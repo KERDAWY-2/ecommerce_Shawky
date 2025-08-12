@@ -1,10 +1,12 @@
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  extensions = [pg_trm]
 }
 
 //////////////////////////////////////////////////////
@@ -79,6 +81,9 @@ model Product {
   brand         Brand?        @relation(fields: [brandId], references: [id], onDelete: SetNull)
   attributes    ProductAttribute[]
   orderItems    OrderItem[]
+
+
+   
 }
 
 //////////////////////////////////////////////////////

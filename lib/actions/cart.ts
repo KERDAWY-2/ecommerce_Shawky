@@ -1,211 +1,113 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "@/db/prisma";
-import { CartItem } from "@/types";
-import { revalidatePath } from "next/cache";
+import { auth } from "@/auth";
 import { cookies } from "next/headers";
+import { Cart, CartItem } from "@/types";
 
-function calculateTotalItemsPrice(items: CartItem[]): number {
-  return items.reduce(
-    (sum, { price, quantity }) => sum + Number(price) * quantity,
-    0
-  );
-}
+/* ───── helpers ─────────────────────────────────── */
+const sid = async () => (await cookies()).get("sessionCartId")!.value;
+const calcTotal = (items: CartItem[]) =>
+  items.reduce((sum, { price, quantity }) => sum + Number(price) * quantity, 0);
 
-export async function getCart() {
-  const cookieStore = await cookies();
-  const sessionCartId = cookieStore.get("sessionCartId")?.value;
+/* ───── GET ─────────────────────────────────────── */
+export async function getCart(): Promise<Cart> {
+  const sessionCartId = await sid();
+  const userId = (await auth())?.user?.id ?? null;
 
-  if (!sessionCartId) throw new Error("جلسة السلة غير موجودة");
-
-  const session = await auth();
-  const userId = session?.user?.id ?? null;
-  const where: { sessionCartId: string; userId?: string | null } = {
-    sessionCartId,
-  };
-  if (userId) {
-    where.userId = userId;
-  }
-
-  const cart = await prisma.cart.findFirst({
-    where,
+  let cart = await prisma.cart.findFirst({
+    where: { sessionCartId, userId },
   });
 
-  return JSON.parse(JSON.stringify(cart));
+  if (!cart) {
+    cart = await prisma.cart.create({
+      data: { sessionCartId, userId, items: [], totalItemsPrice: 0 },
+    });
+  }
+
+  return JSON.parse(JSON.stringify(cart)) as Cart;
 }
 
-type CartResponse = {
-  success: boolean;
-  message: string;
-};
+/* ───── ADD ─────────────────────────────────────── */
+export async function addToCart(item: CartItem) {
+  const sessionCartId = await sid();
 
-export async function addToCart(product: CartItem): Promise<CartResponse> {
-  try {
-    // Resolve sessionCartId & userId
-    const cookieStore = await cookies();
-    const sessionCartId = cookieStore.get("sessionCartId")?.value;
+  const cart = await getCart();
+  const items = [...cart.items];
 
-    if (!sessionCartId) throw new Error("جلسة السلة غير موجودة");
+  /* stock check */
+  const p = await prisma.product.findUnique({
+    where: { id: item.productId },
+    select: { stock: true },
+  });
+  if (!p) return { success: false, message: "المنتج غير موجود", cart };
 
-    const session = await auth();
-    const userId = session?.user?.id ?? null;
+  const found = items.find((i) => i.productId === item.productId);
+  const desiredQty = found ? found.quantity + 1 : 1;
 
-    // Load or create cart
-    let cart = await getCart();
-
-    if (!cart) {
-      cart = await prisma.cart.create({
-        data: {
-          sessionCartId,
-          userId,
-          items: [],
-          totalItemsPrice: 0,
-        },
-      });
-      cart = JSON.parse(JSON.stringify(cart));
-    }
-
-    // Find product in database to check stock
-    const productInDB = await prisma.product.findFirst({
-      where: { id: product.productId },
-      select: { stock: true },
-    });
-    if (!productInDB) throw new Error("المنتج غير موجود");
-
-    const items: CartItem[] = [...(cart.items as CartItem[])];
-    const idx = items.findIndex((i) => i.productId === product.productId);
-
-    if (idx !== -1) {
-      // Product exists, increase quantity
-      if (productInDB.stock < items[idx].quantity + 1) {
-        return {
-          success: false,
-          message: `لا يوجد مخزون كافي لـ ${product.name}`,
-        };
-      }
-      items[idx].quantity += 1;
-    } else {
-      // Add new product
-      if (productInDB.stock < 1) {
-        return {
-          success: false,
-          message: `${product.name} غير متوفر حالياً`,
-        };
-      }
-      items.push({ ...product, quantity: 1 });
-    }
-
-    const totalItemsPrice = calculateTotalItemsPrice(items);
-
-    await prisma.cart.update({
-      where: { id: cart.id },
-      data: {
-        items,
-        totalItemsPrice,
-        sessionCartId,
-        userId,
-      },
-    });
-
-    revalidatePath(`/product/${product.slug}`);
-
-    return {
-      success: true,
-      message: `تم إضافة ${product.name} بنجاح`,
-    };
-  } catch (err) {
-    console.log(err);
+  if (desiredQty > p.stock)
     return {
       success: false,
-      message: "حدث خطأ غير متوقع",
+      message: `لا يوجد مخزون كافٍ لـ ${item.name}`,
+      cart,
     };
+
+  /* mutate items */
+  if (found) {
+    found.quantity += 1;
+  } else {
+    items.push({ ...item, quantity: 1 });
   }
+
+  const totalItemsPrice = calcTotal(items);
+
+  await prisma.cart.update({
+    where: { sessionCartId },
+    data: { items, totalItemsPrice },
+  });
+
+  const updated: Cart = {
+    ...cart,
+    items,
+    totalItemsPrice,
+  };
+
+  return { success: true, message: `تم إضافة ${item.name}`, cart: updated };
 }
 
-export async function removeFromCart(productId: string): Promise<CartResponse> {
-  try {
-    // Resolve sessionCartId & userId
-    const cookieStore = await cookies();
-    const sessionCartId = cookieStore.get("sessionCartId")?.value;
+/* ───── REMOVE ──────────────────────────────────── */
+export async function removeFromCart(productId: string) {
+  const sessionCartId = await sid();
 
-    if (!sessionCartId) {
-      return {
-        success: false,
-        message: "جلسة السلة غير موجودة",
-      };
-    }
+  const cart = await getCart();
+  const items = [...cart.items];
 
-    const session = await auth();
-    const userId = session?.user?.id ?? null;
-
-    // Load cart
-    const cart = await getCart();
-
-    if (!cart) {
-      return {
-        success: false,
-        message: "السلة غير موجودة",
-      };
-    }
-
-    const items: CartItem[] = [...(cart.items as CartItem[])];
-    const idx = items.findIndex((i) => i.productId === productId);
-
-    if (idx === -1) {
-      return {
-        success: false,
-        message: "المنتج غير موجود في السلة",
-      };
-    }
-
-    // Get the product name for the message
-    const productName = items[idx].name;
-    let message = "";
-
-    if (items[idx].quantity > 1) {
-      // Decrease quantity
-      items[idx].quantity -= 1;
-      message = `تم تقليل كمية ${productName} بنجاح`;
-    } else {
-      // Remove the item completely
-      items.splice(idx, 1);
-      message = `تم حذف ${productName} بنجاح`;
-    }
-
-    const totalItemsPrice = calculateTotalItemsPrice(items);
-
-    // Update the cart in database
-    await prisma.cart.update({
-      where: { id: cart.id },
-      data: {
-        items,
-        totalItemsPrice,
-        sessionCartId,
-        userId,
-      },
-    });
-
-    // Get product slug for revalidation (only if productId is valid)
-    if (productId && productId.trim()) {
-      const product = await prisma.product.findUnique({
-        where: { id: productId },
-        select: { slug: true },
-      });
-
-      if (product?.slug) {
-        revalidatePath(`/product/${product.slug}`);
-      }
-    }
-
-    return {
-      success: true,
-      message,
-    };
-  } catch {
+  const idx = items.findIndex((i) => i.productId === productId);
+  if (idx === -1)
     return {
       success: false,
-      message: "حدث خطأ غير متوقع",
+      message: "المنتج غير موجود في السلة",
+      cart,
     };
+
+  if (items[idx].quantity === 1) {
+    items.splice(idx, 1);
+  } else {
+    items[idx].quantity -= 1;
   }
+
+  const totalItemsPrice = calcTotal(items);
+
+  await prisma.cart.update({
+    where: { sessionCartId },
+    data: { items, totalItemsPrice },
+  });
+
+  const updated: Cart = {
+    ...cart,
+    items,
+    totalItemsPrice,
+  };
+
+  return { success: true, message: "تم التحديث", cart: updated };
 }

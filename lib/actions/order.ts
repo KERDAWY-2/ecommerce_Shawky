@@ -1,8 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 import { auth } from "@/auth";
 import { prisma } from "@/db/prisma";
 import { OrderItem, ShippingAddress } from "@/types";
 import { getCart } from "./cart";
+import { revalidatePath } from "next/cache";
+import { RES_PER_PAGE } from "../constants";
+import { getFuzzyMatches } from "../utils";
 
 export async function getUser(id: string) {
   const user = await prisma.user.findFirst({
@@ -96,8 +100,9 @@ export async function createOrder() {
         });
       }
 
+      // Clear cart in database
       await tx.cart.update({
-        where: { id: cart.id },
+        where: { sessionCartId: cart.sessionCartId },
         data: {
           items: [],
           totalItemsPrice: 0,
@@ -114,10 +119,170 @@ export async function createOrder() {
       message: "تم إنشاء الطلب بنجاح",
       redirectTo: `/order/${insertedOrderId}`,
     };
-  } catch {
+  } catch (error) {
+    console.error("Order creation failed:", error);
     return {
       success: false,
       message: "فشل في إنشاء الطلب",
+    };
+  }
+}
+
+export async function getOrderById(id: string) {
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { orderItems: true },
+  });
+
+  return JSON.parse(JSON.stringify(order));
+}
+
+export async function updateOrderToPaid(orderId: string) {
+  try {
+    const session = await auth();
+    if (!session || session.user.role !== "ADMIN")
+      throw new Error("not allowed");
+
+    const order = await prisma.order.findFirst({
+      where: { id: orderId },
+      include: { orderItems: true },
+    });
+
+    if (!order) throw new Error("لا يوجد طلب");
+
+    if (order.isPaid) throw new Error("تم دفع الطلب مسبقاً");
+
+    await prisma.$transaction(async (tx) => {
+      for (const item of order.orderItems) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            stock: { increment: -item.quantity },
+          },
+        });
+      }
+      await tx.order.update({
+        where: { id: orderId },
+        data: {
+          isPaid: true,
+          paidAt: new Date(),
+        },
+      });
+    });
+    revalidatePath(`/order/${orderId}`);
+
+    return {
+      success: true,
+      message: "تم تأكيد دفع الطلب بنجاح",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || "حدث خطأ ما",
+    };
+  }
+}
+
+export async function updateOrderToDelevierd(orderId: string) {
+  try {
+    const session = await auth();
+    if (!session || session.user.role !== "ADMIN")
+      throw new Error("not allowed");
+
+    const order = await prisma.order.findFirst({
+      where: { id: orderId },
+    });
+
+    if (!order) throw new Error("لا يوجد طلب");
+
+    if (!order.isPaid) throw new Error("لم يتم دفع الطلب بعد");
+
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        isDelivered: true,
+        deliveredAt: new Date(),
+      },
+    });
+
+    revalidatePath(`/order/${orderId}`);
+
+    return {
+      success: true,
+      message: "تم تأكيد توصيل الطلب",
+    };
+  } catch {
+    return {
+      success: false,
+      message: "حدث خطأ ما",
+    };
+  }
+}
+
+export async function getAllAdminOrders(
+  page: number,
+  query: string,
+  limit = RES_PER_PAGE
+) {
+  const normalized = query?.trim().toLowerCase();
+  const skip = (page - 1) * limit;
+
+  let where = {};
+
+  if (normalized && normalized !== "all") {
+    const orders = await prisma.order.findMany({
+      include: { user: { select: { name: true, phoneNumber: true } } },
+    });
+
+    const userNames = orders.map((o) => ({ name: o.user.name }));
+    const { matchedValues } = getFuzzyMatches(userNames, "name", normalized);
+
+    where = {
+      user: {
+        name: {
+          in:
+            matchedValues.length > 0 ? matchedValues : ["###___NO_MATCH___###"],
+        },
+      },
+    };
+  }
+
+  const orders = await prisma.order.findMany({
+    where,
+    take: limit,
+    skip,
+    orderBy: { createdAt: "desc" },
+    include: { user: { select: { name: true } } },
+  });
+
+  const ordersCount = await prisma.order.count({ where });
+
+  return {
+    orders: JSON.parse(JSON.stringify(orders)),
+    ordersCount,
+  };
+}
+
+export async function deleteOrder(id: string) {
+  try {
+    const session = await auth();
+
+    if (!session || session.user.role !== "ADMIN")
+      throw new Error("Not allowed");
+    await prisma.order.delete({
+      where: { id },
+    });
+
+    revalidatePath("/admin/orders");
+
+    return {
+      success: true,
+      message: "تم حذف الطلب",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || "",
     };
   }
 }

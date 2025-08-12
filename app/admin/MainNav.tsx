@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
-import { Menu, Layers, LayoutList, Tag, Package } from "lucide-react";
+import { Menu, LayoutList, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -17,28 +17,16 @@ import {
 
 const links = [
   {
-    title: "الأقسام",
-    href: "/admin/categories",
-    icon: Layers,
-    description: "إدارة الأقسام الرئيسية",
-  },
-  {
-    title: "الفئات الفرعية",
-    href: "/admin/subcategories",
-    icon: LayoutList,
-    description: "إضافة الفئات وربط الخصائص",
-  },
-  {
-    title: "العلامات التجارية",
-    href: "/admin/brands",
-    icon: Tag,
-    description: "إدارة شعارات ومعلومات الماركات",
-  },
-  {
-    title: "المنتجات",
-    href: "/admin/products",
+    title: "الطلبيات",
+    href: "/admin/orders",
     icon: Package,
-    description: "إضافة وتعديل المنتجات",
+    description: "رؤيه طلبات العملاء",
+  },
+  {
+    title: "المستخدمين",
+    href: "/admin/users",
+    icon: LayoutList,
+    description: "اداره وصول المستخدمين",
   },
 ];
 
@@ -54,7 +42,7 @@ const MainNav = ({
       {/* Desktop Navigation */}
       <nav
         className={cn(
-          "hidden md:flex items-center space-x-4 lg:space-x-6 rtl:space-x-reverse",
+          "hidden md:flex items-center space-x-4 lg:space-x-6 rtl:space-x-reverse ",
           className
         )}
         {...props}

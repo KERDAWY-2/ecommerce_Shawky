@@ -7,9 +7,10 @@ import {
 
 import Link from "next/link";
 
-import { Package, User } from "lucide-react";
+import { Cog, Database, Package, User } from "lucide-react";
+import { Session } from "next-auth";
 
-export default function AccountNavItem() {
+export default function AccountNavItem({ session }: { session: Session }) {
   return (
     <NavigationMenuItem>
       <NavigationMenuTrigger className="text-md">
@@ -35,6 +36,29 @@ export default function AccountNavItem() {
               <span>تغيير بياناتك الشخصية</span>
             </Link>
           </li>
+          {(session.user.role === "ADMIN" ||
+            session.user.role === "DATA_ENTRY") && (
+            <li>
+              <Link
+                href="/entry/categories"
+                className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md transition-colors"
+              >
+                <Database className="w-4 h-4" />
+                <span>ادخال البيانات</span>
+              </Link>
+            </li>
+          )}
+          {session.user.role === "ADMIN" && (
+            <li>
+              <Link
+                href="/admin/orders"
+                className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md transition-colors"
+              >
+                <Cog className="w-4 h-4" />
+                <span> اداره النظام</span>
+              </Link>
+            </li>
+          )}
         </ul>
       </NavigationMenuContent>
     </NavigationMenuItem>

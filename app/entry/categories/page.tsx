@@ -9,20 +9,14 @@ import {
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
-import { Brand } from "@/types";
-import { prisma } from "@/db/prisma";
+import { getAllCategoriesWithAttributes } from "@/lib/actions/Data_Entry/CRUDSCategory";
+import { Category } from "@/types";
 
 export default async function CategoryPage() {
-  const brands = (await prisma.brand.findMany({
-    select: {
-      id: true,
-      name: true,
-      logo: true,
-    },
-  })) as Brand[];
+  const categories = await getAllCategoriesWithAttributes();
   return (
     <>
-      <Link href="/admin/brands/create">
+      <Link href="/entry/categories/create">
         <Button size="lg" variant="default">
           انشاء قسم
         </Button>
@@ -31,18 +25,20 @@ export default async function CategoryPage() {
         <TableHeader>
           <TableRow>
             <TableHead className="text-right">الاسم</TableHead>
-            <TableHead className="text-right">logo</TableHead>
+            <TableHead className="text-right">الصورة</TableHead>
+            <TableHead className="text-right">عدد السمات</TableHead>
             <TableHead className="text-right">إجراءات</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {brands.map((brand) => (
-            <TableRow key={brand.name}>
-              <TableCell>{brand.name}</TableCell>
+          {categories.map((category: Category) => (
+            <TableRow key={category.id}>
+              <TableCell>{category.name}</TableCell>
+              <TableCell>{category.slug}</TableCell>
               <TableCell>
-                {brand.logo ? (
+                {category.image ? (
                   <Image
-                    src={brand.logo}
+                    src={category.image}
                     alt="صورة"
                     className="rounded-md object-cover"
                     width={50}
@@ -52,8 +48,9 @@ export default async function CategoryPage() {
                   <span className="text-muted-foreground">بدون صورة</span>
                 )}
               </TableCell>
+              <TableCell>{category.attributes?.length}</TableCell>
               <TableCell>
-                <Link href={`/admin/brands/edit/${brand.id}`}>
+                <Link href={`/entry/categories/edit/${category.id}`}>
                   <Button size="sm" variant="outline">
                     تعديل
                   </Button>

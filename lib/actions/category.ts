@@ -138,6 +138,7 @@ export async function getSubCategoryProducts(
     totalCount,
   };
 }
+
 export async function getSubcategoryId(slug: string) {
   return await prisma.subCategory.findUnique({
     where: { slug },

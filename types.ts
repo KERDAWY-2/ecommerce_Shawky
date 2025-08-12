@@ -74,12 +74,15 @@ export type Order = {
   phoneNumber: string;
   totalPrice: number;
   isPaid: boolean;
-  paidAt?: string;
+  paidAt?: Date;
   isDelivered: boolean;
-  deliveredAt?: string;
-  createdAt: string;
-  shippingAddress?: {
-    streetAddress: string;
+  deliveredAt?: Date;
+  createdAt: Date;
+  shippingAddress?: ShippingAddress;
+  orderItems: OrderItem[];
+  user?: {
+    name: string;
+    phoneNumber: string;
   };
 };
 

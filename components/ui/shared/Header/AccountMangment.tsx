@@ -6,7 +6,7 @@ const AccountMangment = async () => {
 
   if (!session) return null;
 
-  return <AccountNavItem />;
+  return <AccountNavItem session={session} />;
 };
 
 export default AccountMangment;

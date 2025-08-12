@@ -9,7 +9,7 @@ async function ProductsPage() {
   return (
     <div>
       <p>All Products and link to create page</p>
-      <Link href="/admin/products/create">Go to Create</Link>
+      <Link href="/entry/products/create">Go to Create</Link>
     </div>
   );
 }

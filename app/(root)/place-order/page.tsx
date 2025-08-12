@@ -18,16 +18,10 @@ import { formatCurrency } from "@/lib/utils";
 // import PlaceOrderForm from "./PlaceOrderForm";
 import { Metadata } from "next";
 import { Separator } from "@/components/ui/separator";
-import {
-  MapPin,
-  CreditCard,
-  Package,
-  Edit,
-  ShoppingBag,
-  AlertCircle,
-} from "lucide-react";
+import { MapPin, CreditCard, Package, Edit, ShoppingBag } from "lucide-react";
 import { getUser } from "@/lib/actions/order";
 import PlaceOrderForm from "./PlaceOrderForm";
+import PaymentSteps from "@/components/PaymentSteps";
 
 export const metadata: Metadata = {
   title: "تأكيد الطلب",
@@ -97,45 +91,8 @@ async function PlaceOrderPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg border border-blue-200">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CreditCard className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div className="space-y-3">
-                    <div>
-                      <h3 className="font-semibold text-blue-900 text-lg">
-                        الدفع عبر إنستاباي
-                      </h3>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-sm text-blue-800">
-                        <div className="w-5 h-5 bg-blue-200 rounded-full flex items-center justify-center">
-                          <span className="text-blue-600 text-xs font-bold">
-                            1
-                          </span>
-                        </div>
-                        <span>سيتم التواصل معك من قبل المالك</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-blue-800">
-                        <div className="w-5 h-5 bg-blue-200 rounded-full flex items-center justify-center">
-                          <span className="text-blue-600 text-xs font-bold">
-                            2
-                          </span>
-                        </div>
-                        <span>إرسال رقم إنستاباي للدفع</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-blue-800">
-                        <div className="w-5 h-5 bg-blue-200 rounded-full flex items-center justify-center">
-                          <span className="text-blue-600 text-xs font-bold">
-                            3
-                          </span>
-                        </div>
-                        <span>تأكيد الدفع وشحن الطلب</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div className="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <PaymentSteps />
               </div>
             </CardContent>
           </Card>
@@ -241,22 +198,6 @@ async function PlaceOrderPage() {
                   <span className="text-primary text-xl">
                     {formatCurrency(cart.totalItemsPrice)}
                   </span>
-                </div>
-              </div>
-
-              {/* Payment Process Information */}
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border border-green-200">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium text-green-900 text-sm">
-                      عملية الدفع
-                    </p>
-                    <p className="text-green-800 text-sm mt-1">
-                      بعد تأكيد الطلب، سيتم التواصل معك مباشرة لإتمام عملية
-                      الدفع عبر إنستاباي
-                    </p>
-                  </div>
                 </div>
               </div>
 

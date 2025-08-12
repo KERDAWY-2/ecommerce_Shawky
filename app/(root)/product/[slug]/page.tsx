@@ -11,7 +11,6 @@ import {
 import { getProductBySlug } from "@/lib/actions/product";
 import ProductImages from "@/components/ui/shared/Product/ProductImages";
 import { ProductTabs } from "../ProductTabs";
-import { getCart } from "@/lib/actions/cart";
 import AddToCart from "@/components/AddToCart";
 
 interface Props {
@@ -22,9 +21,6 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return notFound();
-  const cart = await getCart();
-
-  console.log(product);
 
   return (
     <div className="space-y-20 grid grid-cols-1 md:grid-cols-2 gap-8 px-6">
@@ -57,7 +53,6 @@ export default async function ProductPage({ params }: Props) {
 
         {/* Add to Cart Button */}
         <AddToCart
-          cart={cart}
           item={{
             productId: product.id,
             price: product.salesPrice ? product.salesPrice : product.price,

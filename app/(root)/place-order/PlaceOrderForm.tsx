@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { createOrder } from "@/lib/actions/order";
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -22,10 +23,13 @@ function OrderButton() {
 
 function PlaceOrderForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const res = await createOrder();
     if (res.redirectTo) {
+      await queryClient.invalidateQueries({ queryKey: ["globalCart"] });
+
       router.push(res.redirectTo);
     }
   }
