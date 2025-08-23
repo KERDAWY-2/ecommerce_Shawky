@@ -1,8 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
-import { getBrandCategoryFilters, getBrands } from "@/lib/actions/brand";
+import { useParams, useSearchParams } from "next/navigation";
+import {
+  getBrandCategoryFilters,
+  getBrandMetaData,
+  getBrandProducts,
+  getBrands,
+} from "@/lib/actions/brand";
 
 // Hook for fetching fetching category for brand filtering
 export function useGetBrandCategoryFilter() {
@@ -38,5 +43,44 @@ export function useGetBrands() {
       retry: 1,
     }),
     filters,
+  };
+}
+
+export function useGetBrandMetadata() {
+  const params = useParams();
+  const slug = params.slug as string;
+
+  return useQuery({
+    queryKey: ["brandMetadata", slug],
+    queryFn: async () => {
+      const brandMetaData = await getBrandMetaData(slug);
+      return brandMetaData;
+    },
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+}
+
+export function useGetBrandProducts() {
+  const params = useParams();
+  const slug = params.slug as string;
+
+  const searchParams = useSearchParams();
+  const page: number = Number(searchParams.get("page")) || 1;
+
+  const queryResult = useQuery({
+    queryKey: ["brandProducts", slug, page],
+    queryFn: async () => {
+      const brandProducts = await getBrandProducts(slug, page);
+      return brandProducts;
+    },
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+
+  return {
+    ...queryResult,
+    data: queryResult.data?.brandProducts,
+    totalCount: queryResult.data?.totalCount || 0,
   };
 }

@@ -1,6 +1,9 @@
 -- CreateEnum
 CREATE TYPE "AttributeType" AS ENUM ('SELECT', 'RANGE', 'TEXT', 'BOOLEAN');
 
+-- CreateEnum
+CREATE TYPE "UserRole" AS ENUM ('USER', 'DATA_ENTRY', 'ADMIN');
+
 -- CreateTable
 CREATE TABLE "Category" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
@@ -32,7 +35,7 @@ CREATE TABLE "Brand" (
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
     "logo" TEXT,
-    "website" TEXT,
+    "banner" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -44,15 +47,14 @@ CREATE TABLE "Product" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
-    "description" TEXT,
-    "shortDesc" TEXT,
+    "description" TEXT NOT NULL,
+    "shortDesc" TEXT NOT NULL,
     "sku" TEXT NOT NULL,
     "price" DECIMAL(10,2) NOT NULL,
     "discount" DECIMAL(10,2),
     "salePrice" DECIMAL(10,2),
     "stock" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "isFeatured" BOOLEAN NOT NULL DEFAULT false,
+    "isTodayOffer" BOOLEAN NOT NULL DEFAULT false,
     "subcategoryId" UUID NOT NULL,
     "brandId" UUID,
     "images" TEXT[],
@@ -67,7 +69,7 @@ CREATE TABLE "Attribute" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
-    "type" "AttributeType" NOT NULL,
+    "type" "AttributeType" NOT NULL DEFAULT 'SELECT',
     "categoryId" UUID NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -115,7 +117,7 @@ CREATE TABLE "User" (
     "phoneNumber" TEXT NOT NULL,
     "image" TEXT,
     "password" TEXT,
-    "role" TEXT NOT NULL DEFAULT 'user',
+    "role" "UserRole" NOT NULL DEFAULT 'USER',
     "address" JSON,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -193,6 +195,9 @@ CREATE UNIQUE INDEX "ProductAttribute_productId_attributeId_key" ON "ProductAttr
 
 -- CreateIndex
 CREATE UNIQUE INDEX "User_phoneNumber_key" ON "User"("phoneNumber");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Cart_sessionCartId_key" ON "Cart"("sessionCartId");
 
 -- AddForeignKey
 ALTER TABLE "SubCategory" ADD CONSTRAINT "SubCategory_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE CASCADE ON UPDATE CASCADE;

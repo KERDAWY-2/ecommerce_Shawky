@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 import { createOrder } from "@/lib/actions/order";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Loader } from "lucide-react";
@@ -24,8 +25,16 @@ function OrderButton() {
 function PlaceOrderForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!navigator.onLine) {
+      toast({
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
+      });
+      return;
+    }
     const res = await createOrder();
     if (res.redirectTo) {
       await queryClient.invalidateQueries({ queryKey: ["globalCart"] });

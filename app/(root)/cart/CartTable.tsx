@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { useTransition } from "react";
 import {
   ArrowLeft,
   Loader,
@@ -27,7 +26,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { CartItem } from "@/types";
-import { useCart, useAddToCart, useRemoveFromCart } from "@/hooks/cart-hooks";
+import {
+  useCart,
+  useAddToCart,
+  useRemoveFromCart,
+  useClearCart,
+} from "@/hooks/cart-hooks";
 
 /* ------------------------------------------------------------------ buttons */
 function AddButton({
@@ -84,40 +88,82 @@ function RemoveButton({
 const CartTable = () => {
   const router = useRouter();
   const { toast } = useToast();
-  const [isPending, startTransition] = useTransition();
 
-  const { data: cart } = useCart();
+  const { data: cart, isLoading: cartLoading } = useCart();
 
-  /* optimistic mutations configured earlier */
+  // Mutations - toasts are handled in the hooks
   const addMutation = useAddToCart();
   const removeMutation = useRemoveFromCart();
+  const clearMutation = useClearCart();
+
+  // Combined loading state
+  const isLoading =
+    addMutation.isPending ||
+    removeMutation.isPending ||
+    clearMutation.isPending;
 
   /* --------------- handlers --------------- */
-  const handleAdd = (item: CartItem) =>
-    startTransition(async () => {
-      const { success, message } = await addMutation.mutateAsync(item);
+  const handleAdd = (item: CartItem) => {
+    if (!navigator.onLine) {
       toast({
-        variant: success ? "default" : "destructive",
-        description: message,
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
       });
-    });
+      return;
+    }
+    addMutation.mutate(item);
+  };
 
-  const handleRemove = (item: CartItem) =>
-    startTransition(async () => {
-      const { success, message } = await removeMutation.mutateAsync(
-        item.productId
-      );
+  const handleRemove = (item: CartItem) => {
+    if (!navigator.onLine) {
       toast({
-        variant: success ? "default" : "destructive",
-        description: message,
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
       });
-    });
+      return;
+    }
+    removeMutation.mutate(item.productId);
+  };
+
+  const handleClear = () => {
+    if (!navigator.onLine) {
+      toast({
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
+      });
+      return;
+    }
+    clearMutation.mutate();
+  };
+
+  const handleCheckout = () => {
+    if (!navigator.onLine) {
+      toast({
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
+      });
+      return;
+    }
+    router.push("/shipping-address");
+  };
 
   /* ---------------------------------------- */
+
+  // Loading state
+  if (cartLoading) {
+    return (
+      <div className="container max-w-7xl mx-auto px-4 py-8" dir="rtl">
+        <div className="flex items-center justify-center py-16">
+          <Loader className="w-8 h-8 animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  // Empty cart
   if (!cart || cart.items.length === 0) {
     return (
       <div className="container max-w-7xl mx-auto px-4 py-8" dir="rtl">
-        {/* empty-cart card (unchanged) */}
         <Card className="text-center py-16">
           <CardContent className="flex flex-col items-center gap-6">
             <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center">
@@ -143,16 +189,16 @@ const CartTable = () => {
     );
   }
 
-  /* ------------ filled cart UI (markup unchanged) ------------ */
+  /* ------------ filled cart UI ------------ */
   return (
     <div className="container max-w-7xl mx-auto px-4 py-8" dir="rtl">
       <div className="flex items-center gap-3 mb-8">
         <ShoppingBag className="w-8 h-8 text-primary" />
-        <h2 className="text-3xl font-bold text-gray-900 mb-3">سلة التسوق</h2>
+        <h2 className="text-3xl font-bold text-gray-900">سلة التسوق</h2>
       </div>
 
       <div className="grid lg:grid-cols-4 gap-8">
-        {/* Items */}
+        {/* Cart Items */}
         <div className="lg:col-span-3 space-y-4">
           <Card>
             <CardHeader>
@@ -162,10 +208,15 @@ const CartTable = () => {
                   variant="ghost"
                   size="sm"
                   className="text-red-600 hover:text-red-700"
-                  /* TODO: implement clear-all mutation */
+                  onClick={handleClear}
+                  disabled={isLoading}
                 >
-                  <Trash2 className="w-4 h-4 ml-1" />
-                  مسح الكل
+                  {clearMutation.isPending ? (
+                    <Loader className="w-4 h-4 ml-1 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4 ml-1" />
+                  )}
+                  إفراغ السلة
                 </Button>
               </CardTitle>
             </CardHeader>
@@ -185,7 +236,7 @@ const CartTable = () => {
                         السعر
                       </TableHead>
                       <TableHead className="text-center font-semibold">
-                        المجموع
+                        الإجمالي
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -221,14 +272,14 @@ const CartTable = () => {
                           <div className="flex items-center justify-center gap-3">
                             <RemoveButton
                               onClick={() => handleRemove(item)}
-                              loading={isPending}
+                              loading={isLoading}
                             />
                             <span className="font-medium text-lg min-w-[2rem] text-center">
                               {item.quantity}
                             </span>
                             <AddButton
                               onClick={() => handleAdd(item)}
-                              loading={isPending}
+                              loading={isLoading}
                             />
                           </div>
                         </TableCell>
@@ -253,7 +304,7 @@ const CartTable = () => {
           </Card>
         </div>
 
-        {/* Summary */}
+        {/* Order Summary */}
         <div className="lg:col-span-1">
           <Card className="sticky top-4">
             <CardHeader>
@@ -263,41 +314,42 @@ const CartTable = () => {
             <CardContent className="space-y-4">
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">عدد المنتجات:</span>
+                  <span className="text-gray-600">عدد العناصر:</span>
                   <span className="font-medium">
-                    {cart.items.reduce((a, c) => a + c.quantity, 0)}
+                    {cart.items.reduce(
+                      (total, item) => total + item.quantity,
+                      0
+                    )}
                   </span>
                 </div>
 
                 <Separator />
 
                 <div className="flex justify-between text-lg font-bold">
-                  <span>الإجمالي:</span>
+                  <span>المجموع الكلي:</span>
                   <span className="text-primary">
                     {formatCurrency(cart.totalItemsPrice)}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-lg bg-gray-100">
-                  <p className="text-sm font-medium">طريقة الدفع :</p>
-                  <p className="text-sm mt-1">إنستاباي عبر رقم المالك</p>
+                  <p className="text-sm font-medium">طريقة الدفع:</p>
+                  <p className="text-sm mt-1">إنستا باي عبر رقم المالك</p>
                 </div>
               </div>
 
               <div className="space-y-3 pt-4">
                 <Button
                   className="w-full h-12 text-base"
-                  disabled={isPending}
-                  onClick={() =>
-                    startTransition(() => router.push("/shipping-address"))
-                  }
+                  disabled={isLoading}
+                  onClick={handleCheckout}
                 >
-                  {isPending ? (
+                  {isLoading ? (
                     <Loader className="w-5 h-5 animate-spin ml-2" />
                   ) : (
                     <ArrowLeft className="w-5 h-5 ml-2" />
                   )}
-                  متابعة إلى الدفع
+                  المتابعة للدفع
                 </Button>
 
                 <Button

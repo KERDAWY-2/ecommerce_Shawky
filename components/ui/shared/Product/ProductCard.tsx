@@ -15,7 +15,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   className = "",
 }) => {
-  const hasDiscount = !!product.discount && !!product.salePrice;
+  const hasDiscount =
+    !!product.discount && !!product.salePrice && product.discount != 0;
 
   const primaryImage = Array.isArray(product.images)
     ? (product.images[0] as string) || "/placeholder.jpg"
@@ -31,10 +32,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         >
           {/* Today's Offer Badge */}
           {product.isTodayOffer && (
-            <div className="absolute top-3 right-3">
+            <div className="absolute top-3 right-3 z-20">
               <Badge
                 variant="secondary"
-                className="bg-primary text-yellow-900 font-semibold shadow-md hover:bg-yellow-400 transition-colors text-base px-2 py-1 rounded-pill"
+                className="bg-primary text-yellow-900 font-semibold shadow-md hover:bg-yellow-400 transition-colors text-base px-2 py-1 rounded-pill "
               >
                 عرض اليوم
               </Badge>

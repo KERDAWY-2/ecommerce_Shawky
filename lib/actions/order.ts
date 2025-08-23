@@ -7,6 +7,7 @@ import { getCart } from "./cart";
 import { revalidatePath } from "next/cache";
 import { RES_PER_PAGE } from "../constants";
 import { getFuzzyMatches } from "../utils";
+import { updateProfileSchema } from "../validators";
 
 export async function getUser(id: string) {
   const user = await prisma.user.findFirst({
@@ -49,6 +50,56 @@ export async function updateUserAddress(address: ShippingAddress) {
     return {
       success: false,
       message: "فشل في تحديث العنوان",
+    };
+  }
+}
+
+export async function updateProfile(user: {
+  name: string;
+  phoneNumber: string;
+}) {
+  try {
+    const session = await auth();
+
+    const currentUser = await prisma.user.findFirst({
+      where: {
+        id: session?.user?.id,
+      },
+    });
+
+    if (!currentUser) {
+      return { success: false, message: "المستخدم غير موجود" };
+    }
+
+    const { phoneNumber, name } = await updateProfileSchema.parseAsync(user);
+
+    await prisma.user.update({
+      where: {
+        id: currentUser.id,
+      },
+      data: {
+        name,
+        phoneNumber,
+      },
+    });
+
+    return {
+      success: true,
+      message: "تم تحديث المستخدم بنجاح",
+    };
+  } catch (error: any) {
+    // Handle Prisma unique constraint violation (P2002)
+    if (error.code === "P2002") {
+      return {
+        success: false,
+        message: "هذا الرقم مسجل بالفعل",
+      };
+    }
+
+    // Handle other errors
+    return {
+      success: false,
+      message: error.message || "حدث خطأ غير متوقع",
     };
   }
 }
@@ -283,6 +334,35 @@ export async function deleteOrder(id: string) {
     return {
       success: false,
       message: error.message || "",
+    };
+  }
+}
+
+export async function getUserOrders(page: number, limit = RES_PER_PAGE) {
+  try {
+    const session = await auth();
+    if (!session) throw new Error("No user");
+
+    const orders = await prisma.order.findMany({
+      where: { userId: session.user?.id },
+      include: { user: { select: { name: true } } },
+      take: limit,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * limit,
+    });
+
+    const ordersCount = await prisma.order.count({
+      where: { userId: session?.user?.id },
+    });
+
+    return {
+      orders: JSON.parse(JSON.stringify(orders)),
+      ordersCount,
+    };
+  } catch {
+    return {
+      success: false,
+      message: "there is an error loading data",
     };
   }
 }

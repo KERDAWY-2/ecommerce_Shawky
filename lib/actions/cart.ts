@@ -111,3 +111,34 @@ export async function removeFromCart(productId: string) {
 
   return { success: true, message: "تم التحديث", cart: updated };
 }
+
+/* ───── CLEAR ───────────────────────────────────── */
+/* ───── CLEAR ───────────────────────────────────── */
+export async function clearCart() {
+  const sessionCartId = await sid();
+  const userId = (await auth())?.user?.id ?? null;
+
+  const cart = await prisma.cart.findFirst({
+    where: { sessionCartId, userId },
+  });
+
+  if (!cart) {
+    throw new Error("لا يوجد سله ");
+  }
+
+  const items: CartItem[] = [];
+  const totalItemsPrice = 0;
+
+  await prisma.cart.update({
+    where: { sessionCartId },
+    data: { items, totalItemsPrice },
+  });
+
+  const updated: Cart = {
+    ...cart,
+    items,
+    totalItemsPrice,
+  };
+
+  return { success: true, message: "تم مسح السلة بنجاح", cart: updated };
+}

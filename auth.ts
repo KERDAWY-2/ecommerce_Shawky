@@ -48,7 +48,7 @@ export const config: NextAuthConfig = {
           return {
             id: user.id,
             name: user.name,
-            phone: user.phoneNumber,
+            phoneNumber: user.phoneNumber,
             role: user.role,
             image: user.image,
           };
@@ -78,7 +78,7 @@ export const config: NextAuthConfig = {
       //Assign user fields to token
       if (user) {
         token.role = user.role;
-        token.phone = user.phone;
+        token.phoneNumber = user.phoneNumber;
       }
       if (trigger === "signUp" || trigger === "signIn") {
         const sessionCartId = (await cookies()).get("sessionCartId")?.value;
@@ -113,7 +113,7 @@ export const config: NextAuthConfig = {
       session.user.id = token.sub!;
       session.user.role = token.role;
       session.user.name = token.name;
-      session.user.phone = token.phone;
+      session.user.phoneNumber = token.phoneNumber;
 
       return session;
     },

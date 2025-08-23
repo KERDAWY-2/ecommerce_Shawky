@@ -249,13 +249,15 @@ export default async function OrderDetailsPage({
                 </div>
               </div>
 
-              <Button
-                variant="outline"
-                className="w-full border-primary text-primary hover:bg-primary hover:text-white transition-colors"
-                asChild
-              >
-                <Link href="/profile/orders">عرض جميع الطلبات</Link>
-              </Button>
+              {order.userId === session?.user?.id && (
+                <Button
+                  variant="outline"
+                  className="w-full border-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                  asChild
+                >
+                  <Link href="/user/orders">عرض جميع الطلبات</Link>
+                </Button>
+              )}
             </CardContent>
           </Card>
 

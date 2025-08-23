@@ -33,13 +33,13 @@ function TikTokIcon({ className }: { className?: string }) {
 
 export default function YellowThemedFooter() {
   return (
-    <footer className="bg-gray-900 text-gray-300 ">
+    <footer className="bg-gray-900 text-gray-300">
       {/* Main Footer Content */}
-      <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-12 px-6">
-        <div className=" mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ">
+      <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 py-16 px-6 sm:px-8 lg:px-12 xl:px-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 xl:gap-16">
           {/* Company Info & Logo */}
-          <div className="lg:col-span-1">
-            <div className="mb-6">
+          <div className="space-y-6">
+            <div>
               <Image
                 src="/images/shawky_logo.png"
                 alt="Shawky Group Logo"
@@ -47,7 +47,7 @@ export default function YellowThemedFooter() {
                 height={50}
                 className="object-contain mb-4"
               />
-              <p className="text-gray-400 text-sm leading-relaxed">
+              <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
                 شوقي جروب – نمنحك لمسة فندقية بمعايير لا تُضاهى
               </p>
             </div>
@@ -57,7 +57,7 @@ export default function YellowThemedFooter() {
               <h3 className="text-white font-semibold mb-4 text-lg">
                 تابعنا على
               </h3>
-              <div className="flex gap-3">
+              <div className="flex gap-3 flex-wrap">
                 <SocialIcon
                   href="https://youtube.com/@shawky_group?si=mNqc4ocHz33c_nzc"
                   label="YouTube"
@@ -87,8 +87,8 @@ export default function YellowThemedFooter() {
           </div>
 
           {/* Why Choose Us - Creative Section */}
-          <div>
-            <h3 className="text-white font-semibold mb-6 text-lg border-b border-primary/30 pb-2">
+          <div className="space-y-6">
+            <h3 className="text-white font-semibold text-lg border-b border-primary/30 pb-3">
               لماذا نحن؟
             </h3>
             <div className="space-y-4">
@@ -114,8 +114,8 @@ export default function YellowThemedFooter() {
           </div>
 
           {/* Popular Categories */}
-          <div>
-            <h3 className="text-white font-semibold mb-6 text-lg border-b border-primary/30 pb-2">
+          <div className="space-y-6">
+            <h3 className="text-white font-semibold text-lg border-b border-primary/30 pb-3">
               الأكثر طلباً
             </h3>
             <ul className="space-y-3">
@@ -139,14 +139,16 @@ export default function YellowThemedFooter() {
           </div>
 
           {/* Contact Info */}
-          <div>
-            <h3 className="text-white font-semibold mb-6 text-lg border-b border-primary/30 pb-2">
+          <div className="space-y-6">
+            <h3 className="text-white font-semibold text-lg border-b border-primary/30 pb-3">
               تواصل معنا
             </h3>
-            <div className="space-y-4">
+            <div className="space-y-5">
               <ContactItem icon={<Phone className="w-5 h-5" />}>
                 <div>
-                  <p className="font-medium text-white">رقم الشركة</p>
+                  <p className="font-medium text-white text-sm mb-1">
+                    رقم الشركة
+                  </p>
                   <a
                     href="tel:+201212239999"
                     className="text-primary font-semibold hover:text-primary-hover transition-colors cursor-pointer"
@@ -159,7 +161,9 @@ export default function YellowThemedFooter() {
 
               <ContactItem icon={<Phone className="w-5 h-5" />}>
                 <div>
-                  <p className="font-medium text-white">الخط الساخن</p>
+                  <p className="font-medium text-white text-sm mb-1">
+                    الخط الساخن
+                  </p>
                   <a
                     href="tel:19425"
                     className="text-primary font-semibold hover:text-primary-hover transition-colors cursor-pointer"
@@ -172,10 +176,12 @@ export default function YellowThemedFooter() {
 
               <ContactItem icon={<Mail className="w-5 h-5" />}>
                 <div>
-                  <p className="font-medium text-white">البريد الإلكتروني</p>
+                  <p className="font-medium text-white text-sm mb-1">
+                    البريد الإلكتروني
+                  </p>
                   <a
                     href="mailto:admin@shawkygroup.com"
-                    className="text-primary font-semibold hover:text-primary-hover transition-colors cursor-pointer break-all"
+                    className="text-primary font-semibold hover:text-primary-hover transition-colors cursor-pointer text-sm break-all"
                   >
                     admin@shawkygroup.com
                   </a>
@@ -184,12 +190,12 @@ export default function YellowThemedFooter() {
 
               <ContactItem icon={<MapPin className="w-5 h-5" />}>
                 <div>
-                  <p className="font-medium text-white">العنوان</p>
+                  <p className="font-medium text-white text-sm mb-2">العنوان</p>
                   <a
                     href="https://maps.google.com/?q=المقطم+الهضبه+الوسطى+الحى+الخامس+شارع+كليه+صيدله+شركه+مهندسين+مصر+Cairo+Egypt"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-primary text-sm transition-colors cursor-pointer leading-relaxed"
+                    className="text-gray-400 hover:text-primary text-sm transition-colors cursor-pointer leading-relaxed block"
                   >
                     المقطم - الهضبه الوسطى - الحى الخامس
                     <br />
@@ -205,10 +211,10 @@ export default function YellowThemedFooter() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="bg-gray-950 border-t border-gray-800 py-6 px-6">
-        <div className=" flex flex-col md:flex-row items-center justify-between">
+      <div className="bg-gray-950 border-t border-gray-800 py-8 px-6 sm:px-8 lg:px-12 xl:px-16">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 max-w-none">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
               <span className="text-black font-bold text-lg">ش</span>
             </div>
             <div>
@@ -217,13 +223,13 @@ export default function YellowThemedFooter() {
             </div>
           </div>
 
-          <div className="text-center">
+          <div className="text-center order-last lg:order-none">
             <p className="text-gray-400 text-sm">
               جميع الحقوق محفوظة &copy; {new Date().getFullYear()} مجموعة شوقي
             </p>
           </div>
 
-          <div className="text-sm text-gray-400">
+          <div className="text-sm text-gray-400 text-center lg:text-right">
             شوقي جروب في خدمتك منذ أكثر من 8 سنوات
           </div>
         </div>
@@ -251,6 +257,7 @@ function SocialIcon({
       className="
         p-3 rounded-full transition-all duration-300 transform hover:scale-110 hover:shadow-lg
         bg-gray-700 text-gray-300 hover:bg-primary hover:text-black
+        flex-shrink-0
       "
     >
       {children}
@@ -267,9 +274,9 @@ function ContactItem({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <div className="text-primary mt-1 flex-shrink-0">{icon}</div>
-      <div className="flex-1">{children}</div>
+    <div className="flex items-start gap-4">
+      <div className="text-primary mt-0.5 flex-shrink-0">{icon}</div>
+      <div className="flex-1 min-w-0">{children}</div>
     </div>
   );
 }
@@ -283,11 +290,11 @@ function FeatureItem({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 group">
+    <div className="flex items-center gap-4 group">
       <div className="text-primary flex-shrink-0 p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
         {icon}
       </div>
-      <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+      <span className="text-gray-300 text-sm group-hover:text-white transition-colors leading-relaxed">
         {children}
       </span>
     </div>
@@ -306,11 +313,11 @@ function CategoryLink({
     <li>
       <Link
         href={href}
-        className="text-gray-400 hover:text-primary transition-colors duration-200 text-sm flex items-center gap-2 group"
+        className="text-gray-400 hover:text-primary transition-colors duration-200 text-sm flex items-center gap-3 group py-1"
       >
-        <span className="w-2 h-2 bg-primary rounded-full opacity-60 group-hover:opacity-100 transition-opacity"></span>
-        {children}
-        <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-primary">
+        <span className="w-2 h-2 bg-primary rounded-full opacity-60 group-hover:opacity-100 transition-opacity flex-shrink-0"></span>
+        <span className="flex-1">{children}</span>
+        <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-primary flex-shrink-0">
           →
         </span>
       </Link>

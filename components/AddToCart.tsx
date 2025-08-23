@@ -2,89 +2,81 @@
 
 import { Button } from "@/components/ui/button";
 import { Plus, Minus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { ToastAction } from "@/components/ui/toast";
-import { useTransition } from "react";
 import { CartItem } from "@/types";
 import { useAddToCart, useRemoveFromCart, useCart } from "@/hooks/cart-hooks";
 
 interface Props {
   item: CartItem;
+  open?: boolean;
 }
 
-export default function AddToCart({ item }: Props) {
+export default function AddToCart({ item, open }: Props) {
   /* subscribe only if parent did not supply cart */
-  const { data: cart } = useCart();
-
-  const router = useRouter();
-  const { toast } = useToast();
-  const [isPending, startTransition] = useTransition();
-
+  const { data: cart } = useCart(open);
   const addMutation = useAddToCart();
   const removeMutation = useRemoveFromCart();
 
-  /* current quantity from the shared optimistic cache */
+  const isLoading = addMutation.isPending || removeMutation.isPending;
+
+  const { toast } = useToast();
+
   const qty =
     cart?.items.find((i) => i.productId === item.productId)?.quantity ?? 0;
 
-  const handleAddToCart = () =>
-    startTransition(async () => {
-      const { success, message } = await addMutation.mutateAsync(item);
-
+  /* --------------- handlers --------------- */
+  const handleAddToCart = (item: CartItem) => {
+    if (!navigator.onLine) {
       toast({
-        variant: success ? "default" : "destructive",
-        description: message,
-        action: success ? (
-          <ToastAction
-            className="bg-primary text-white hover:bg-gray-800"
-            altText="Go To Cart"
-            onClick={() => router.push("/cart")}
-          >
-            اذهب الي العربة
-          </ToastAction>
-        ) : undefined,
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
       });
-    });
+      return;
+    }
+    addMutation.mutate(item);
+  };
 
-  const handleRemoveFromCart = () =>
-    startTransition(async () => {
-      const { success, message } = await removeMutation.mutateAsync(
-        item.productId
-      );
-
+  const handleRemoveFromCart = (item: CartItem) => {
+    if (!navigator.onLine) {
       toast({
-        variant: success ? "default" : "destructive",
-        description: message,
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
       });
-    });
+      return;
+    }
+    removeMutation.mutate(item.productId);
+  };
 
   return qty > 0 ? (
     <div className="flex items-center gap-2">
+           {" "}
       <Button
         variant="outline"
         size="sm"
-        onClick={handleRemoveFromCart}
-        disabled={isPending}
+        onClick={() => handleRemoveFromCart(item)}
+        disabled={isLoading}
       >
-        <Minus className="w-4 h-4" />
+                <Minus className="w-4 h-4" />     {" "}
       </Button>
-
-      <span className="min-w-[2rem] text-center font-medium">{qty}</span>
-
+            <span className="min-w-[2rem] text-center font-medium">{qty}</span> 
+         {" "}
       <Button
         variant="outline"
         size="sm"
-        onClick={handleAddToCart}
-        disabled={isPending}
+        onClick={() => handleAddToCart(item)}
+        disabled={isLoading}
       >
-        <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" />     {" "}
       </Button>
+         {" "}
     </div>
   ) : (
-    <Button className="w-full" onClick={handleAddToCart} disabled={isPending}>
-      <Plus className="w-4 h-4 mr-2" />
-      اضف الي العربة
+    <Button
+      className="w-full"
+      onClick={() => handleAddToCart(item)}
+      disabled={isLoading}
+    >
+            <Plus className="w-4 h-4 mr-2" />      اضف الي العربة    {" "}
     </Button>
   );
 }

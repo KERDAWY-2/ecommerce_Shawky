@@ -85,7 +85,7 @@ export default function SubCategoryForm() {
       toast({
         description: res.message,
       });
-      router.push("/admin/subcategories");
+      router.push("/entry/subcategories");
     } else {
       toast({
         variant: "destructive",

@@ -18,10 +18,13 @@ import { Button } from "@/components/ui/button";
 import CategorySelectors from "./CategorySelectors";
 import AttributeRadios from "./AttributeRadios";
 import getSlug from "speakingurl";
-import { ProductFormType, productSchema } from "@/lib/validators";
+import { productSchema } from "@/lib/validators";
 import { useRouter } from "next/navigation";
 import { createOrUpdateProduct } from "@/lib/actions/Data_Entry/CRUDSProduct";
 import { toast } from "@/hooks/use-toast";
+import { z } from "zod";
+
+export type ProductFormType = z.infer<typeof productSchema>;
 
 // Helper function to calculate sale price
 const calculateSalePrice = (price: number, discount: number) => {
@@ -54,8 +57,6 @@ export default function CreateProductForm({
   });
 
   const router = useRouter();
-
-  console.log(productToEdit);
 
   // Handle name change - auto generate slug
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {

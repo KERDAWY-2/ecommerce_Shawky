@@ -1,5 +1,12 @@
 // lib/validations/product.ts
 import { z } from "zod";
+import {
+  basicSecureString,
+  secureEgyptianPhone,
+  secureName,
+  securePassword,
+  secureText,
+} from "./securityHelpers";
 
 export const productSchema = z.object({
   id: z.string().optional(),
@@ -33,75 +40,52 @@ export const productSchema = z.object({
   attributes: z.record(z.string(), z.string()).optional(),
 });
 
-export type ProductFormType = z.infer<typeof productSchema>;
-
-export const signInSchema = z.object({
-  phoneNumber: z
-    .string({ required_error: "رقم الهاتف مطلوب" })
-    .min(1, "رقم الهاتف مطلوب")
-    .regex(/^[0-9+\-\s()]+$/, "تنسيق رقم الهاتف غير صحيح")
-    .min(10, "رقم الهاتف يجب أن يحتوي على 10 أرقام على الأقل")
-    .max(15, "رقم الهاتف يجب ألا يزيد عن 15 رقمًا"),
-
-  password: z
-    .string({ required_error: "كلمة المرور مطلوبة" })
-    .min(1, "كلمة المرور مطلوبة")
-    .min(6, "كلمة المرور يجب أن تكون أكثر من 6 أحرف")
-    .max(24, "كلمة المرور يجب ألا تزيد عن 24 حرفًا"),
-});
-
-export const signUpSchema = signInSchema
-  .extend({
-    name: z
-      .string({ required_error: "الاسم مطلوب" })
-      .min(1, "الاسم مطلوب")
-      .min(6, "يجب أن يحتوي الاسم على 6 أحرف على الأقل")
-      .max(50, "يجب ألا يزيد الاسم عن 50 حرفًا"),
-
-    confirmPassword: z.string({
-      required_error: "يرجى تأكيد كلمة المرور",
-    }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "كلمتا المرور غير متطابقتين",
-  });
-
-//schema for shipping address
-export const shippingAddressSchema = z.object({
-  fullName: z
-    .string({
-      required_error: "الاسم الكامل مطلوب",
-    })
-    .min(3, "يجب أن يحتوي الاسم على 3 أحرف على الأقل")
-    .max(40, "يجب ألا يزيد الاسم عن 40 حرفًا"),
-
-  streetAddress: z
-    .string({
-      required_error: "عنوان الشارع مطلوب",
-    })
-    .min(10, "يجب أن يحتوي العنوان على 10 أحرف على الأقل")
-    .max(60, "يجب ألا يزيد العنوان عن 60 حرفًا"),
-
-  city: z
-    .string({
-      required_error: "المدينة مطلوبة",
-    })
-    .min(3, "يجب أن تحتوي المدينة على 3 أحرف على الأقل")
-    .max(15, "يجب ألا يزيد اسم المدينة عن 15 حرفًا"),
-
-  district: z
-    .string({
-      required_error: "الحي أو المنطقة مطلوب",
-    })
-    .min(3, "يجب أن يحتوي اسم الحي على 3 أحرف على الأقل")
-    .max(25, "يجب ألا يزيد اسم الحي عن 25 حرفًا"),
-});
-
 //schema for inserting brands
 export const brandSchema = z.object({
   name: z.string().min(1, "required"),
   slug: z.string().min(1, "required"),
   logo: z.union([z.string(), z.custom<File>()]),
   banner: z.union([z.string(), z.custom<File>()]),
+});
+
+///////
+///////
+export const signInSchema = z.object({
+  phoneNumber: secureEgyptianPhone(),
+  password: basicSecureString("كلمة المرور", 8, 50),
+});
+
+///////
+///////
+
+export const signUpSchema = signInSchema
+  .extend({
+    name: secureName(),
+    password: securePassword(),
+    confirmPassword: basicSecureString("تأكيد كلمة المرور", 8, 50),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "كلمتا المرور غير متطابقتين",
+  })
+  .refine((data) => data.name.toLowerCase() !== data.password.toLowerCase(), {
+    path: ["password"],
+    message: "كلمة المرور يجب أن تختلف عن الاسم",
+  });
+
+///////
+///////
+export const shippingAddressSchema = z.object({
+  fullName: secureName(3, 40),
+  streetAddress: secureText("عنوان الشارع", 10, 60),
+  city: secureText("المدينة", 3, 15),
+  district: secureText("الحي أو المنطقة", 3, 25),
+});
+
+///////
+///////
+
+export const updateProfileSchema = z.object({
+  name: secureName(),
+  phoneNumber: secureEgyptianPhone(),
 });

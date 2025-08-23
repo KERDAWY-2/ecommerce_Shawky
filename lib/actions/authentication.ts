@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { signIn, signOut } from "@/auth";
@@ -17,12 +18,15 @@ export async function signInCredentials(data: {
     });
 
     return { success: true, message: "تم تسجيل الدخول" };
-  } catch (error) {
+  } catch (error: any) {
     if (isRedirectError(error)) {
       throw error;
     }
 
-    return { success: false, message: "بيانات تسجيل الدخول غير صحيحة" };
+    return {
+      success: false,
+      message: error.message || "بيانات تسجيل الدخول غير صحيحة",
+    };
   }
 }
 
@@ -42,16 +46,10 @@ export async function signUpUser(data: {
     // 1. Validate and parse input
     const { phoneNumber, password, name } = await signUpSchema.parseAsync(data);
 
-    // 2. Check for existing user
-    const existing = await prisma.user.findUnique({ where: { phoneNumber } });
-    if (existing) {
-      throw new Error("A user with that phone number already exists");
-    }
-
-    // 3. Hash the password
+    // 2. Hash the password
     const passwordHash = hashSync(password, 10);
 
-    // 4. Create the user record
+    // 3. Create the user record (let database handle uniqueness)
     await prisma.user.create({
       data: {
         name,
@@ -60,17 +58,39 @@ export async function signUpUser(data: {
       },
     });
 
-    //5. Sign in the user automatically
+    // 4. Sign in the user automatically
     await signIn("credentials", {
       phoneNumber,
       password,
     });
 
-    return { success: true, message: "تم تسجيل الدخول" };
-  } catch (error) {
+    return { success: true, message: "تم تسجيل الدخول بنجاح" };
+  } catch (error: any) {
+    // Handle redirect from signIn
     if (isRedirectError(error)) {
       throw error;
     }
-    return { success: true, message: "حدث خطأ غير متوقع" };
+
+    // Handle Prisma unique constraint violation (P2002)
+    if (error.code === "P2002") {
+      return {
+        success: false,
+        message: "يوجد مستخدم مسجّل بالفعل بهذا الرقم",
+      };
+    }
+
+    // Handle validation errors
+    if (error.name === "ZodError") {
+      return {
+        success: false,
+        message: "البيانات المدخلة غير صحيحة",
+      };
+    }
+
+    // Handle other errors
+    return {
+      success: false,
+      message: error.message || "حدث خطأ غير متوقع",
+    };
   }
 }

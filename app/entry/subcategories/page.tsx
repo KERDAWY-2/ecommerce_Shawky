@@ -26,7 +26,7 @@ async function handleSubmit(formData: FormData) {
   const selectedCategoryId = formData.get("categoryId") as string;
 
   if (!selectedCategoryId) return;
-  return redirect(`/admin/subcategories?categoryId=${selectedCategoryId}`);
+  return redirect(`/entry/subcategories?categoryId=${selectedCategoryId}`);
 }
 
 interface SubCategory {
@@ -114,7 +114,7 @@ export default async function SubcategoriesPage(props: {
                     <TableCell>{sub.slug}</TableCell>
                     <TableCell>{sub.category.name}</TableCell>
                     <TableCell>
-                      <Link href={`/admin/subcategories/edit/${sub.id}`}>
+                      <Link href={`/entry/subcategories/edit/${sub.id}`}>
                         <Button size="sm" variant="outline">
                           تعديل
                         </Button>

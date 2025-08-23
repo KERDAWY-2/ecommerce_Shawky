@@ -19,7 +19,6 @@ import AddToCart from "@/components/AddToCart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { useCart } from "@/hooks/cart-hooks";
 
 interface ProductDialogProps {
   slug: string;
@@ -28,8 +27,6 @@ interface ProductDialogProps {
 function ProductDialog({ slug }: ProductDialogProps) {
   const [open, setOpen] = useState(false);
   const { data: product, isLoading, isError } = useGetModalProduct(slug, open);
-
-  const { data: cart } = useCart(open);
 
   const router = useRouter();
 
@@ -174,7 +171,7 @@ function ProductDialog({ slug }: ProductDialogProps) {
                   ) : (
                     <div className="space-y-4">
                       <AddToCart
-                        cart={cart}
+                        open={open}
                         item={{
                           productId: product.id,
                           price: product.salePrice

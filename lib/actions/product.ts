@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from "@/db/prisma";
+import { RES_PER_PAGE } from "../constants";
 
 export async function getProductModalBySlug(slug: string) {
   const product = await prisma.product.findUnique({
@@ -86,22 +87,65 @@ export async function enrichProductAttributes(
   return enrichedAttributes;
 }
 
+export async function getTodayOffers(page: number) {
+  const skip = (page - 1) * RES_PER_PAGE;
+
+  const [todayOffers, totalCount] = await Promise.all([
+    prisma.product.findMany({
+      where: { isTodayOffer: true },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        price: true,
+        stock: true,
+        brandId: true,
+        sku: true,
+        shortDesc: true,
+        isTodayOffer: true,
+        discount: true,
+        salePrice: true,
+        images: true,
+      },
+      take: RES_PER_PAGE,
+      skip,
+    }),
+    prisma.product.count({
+      where: { isTodayOffer: true },
+    }),
+  ]);
+
+  return {
+    todayOffers: JSON.parse(JSON.stringify(todayOffers || [])),
+    totalCount,
+  };
+}
+
 export async function getSearchedProductSuggestions(
   query: string,
-  limit: number = 5,
-  threshold: number = 0.3
+  limit: number = 5
 ) {
-  const normalizedQuery = query.trim().toLowerCase();
-  if (normalizedQuery.length < 3) return [];
+  const searchTerm = query.trim().replace(/أ|إ|آ/g, "ا");
+  if (searchTerm.length < 3) return [];
+
+  // Create simple variations to ensure we always get results
+  const term1 = searchTerm;
+  const term2 = searchTerm.slice(1);
+  const term3 = searchTerm.slice(0, -1);
+  const term4 = searchTerm.slice(0, 3);
+  const term5 = searchTerm.slice(-3);
 
   const results = await prisma.$queryRaw`
-  SELECT p.id, p.name, p.slug, p."shortDesc", p.images, p.price
-  FROM "Product" p
-  WHERE (p.name % ${normalizedQuery} AND similarity(p.name, ${normalizedQuery}) > ${threshold})
-     OR p.slug ILIKE ${"%" + normalizedQuery + "%"}
-  ORDER BY similarity(p.name, ${normalizedQuery}) DESC
-  LIMIT ${limit}
-`;
+    SELECT id, name, slug, "shortDesc", images, price
+    FROM "Product"
+    WHERE name LIKE '%' || ${term1} || '%'
+       OR name LIKE '%' || ${term2} || '%'
+       OR name LIKE '%' || ${term3} || '%'
+       OR name LIKE '%' || ${term4} || '%'
+       OR name LIKE '%' || ${term5} || '%'
+    ORDER BY LENGTH(name)
+    LIMIT ${limit}
+  `;
 
   return JSON.parse(JSON.stringify(results));
 }

@@ -20,7 +20,7 @@ export default function AccountNavItem({ session }: { session: Session }) {
         <ul className="flex flex-col gap-1 p-2">
           <li>
             <Link
-              href="/orders"
+              href="/user/orders"
               className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md transition-colors"
             >
               <Package className="w-4 h-4" />
@@ -29,7 +29,7 @@ export default function AccountNavItem({ session }: { session: Session }) {
           </li>
           <li>
             <Link
-              href="/profile"
+              href="/user/profile"
               className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-md transition-colors"
             >
               <User className="w-4 h-4" />

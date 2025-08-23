@@ -35,6 +35,13 @@ function ShippingAddressForm({
   const router = useRouter();
 
   const onSubmit: SubmitHandler<ShippingAddress> = async (data) => {
+    if (!navigator.onLine) {
+      toast({
+        variant: "destructive",
+        description: "لا يوجد اتصال بالإنترنت. يرجى التحقق من شبكتك.",
+      });
+      return;
+    }
     const res = await updateUserAddress(data);
     if (!res.success) {
       toast({
