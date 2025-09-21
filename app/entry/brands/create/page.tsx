@@ -1,6 +1,8 @@
+import { requireAdminEntry } from "@/lib/auth-guard";
 import BrandForm from "../BrandForm";
 
-function CreateBrandPage() {
+async function CreateBrandPage() {
+  await requireAdminEntry();
   return (
     <>
       <BrandForm />

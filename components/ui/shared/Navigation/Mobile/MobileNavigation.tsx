@@ -49,7 +49,7 @@ export default function MobileNavigation({
 
       <SheetContent
         side="right"
-        className="w-full sm:max-w-md p-0 overflow-hidden"
+        className="w-full sm:max-w-md p-4 overflow-scroll"
       >
         <SheetHeader className="p-4 border-b bg-gray-50">
           <SheetTitle className="text-right text-xl font-bold text-gray-900">

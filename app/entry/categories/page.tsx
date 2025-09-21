@@ -11,8 +11,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { getAllCategoriesWithAttributes } from "@/lib/actions/Data_Entry/CRUDSCategory";
 import { Category } from "@/types";
+import { requireAdminEntry } from "@/lib/auth-guard";
 
 export default async function CategoryPage() {
+  await requireAdminEntry();
   const categories = await getAllCategoriesWithAttributes();
   return (
     <>

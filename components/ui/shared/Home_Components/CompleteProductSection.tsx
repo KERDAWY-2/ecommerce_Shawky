@@ -3,15 +3,15 @@ import LazySection from "@/components/lazySection";
 import { ProductCardsSkeleton } from "../Skeletons/ProductCardsSkeleton";
 import DynamicComponent from "./DynamicProductsComponent";
 import { Button } from "../../button";
-import { Product } from "@/types";
 
 type RenderType = "carousel" | "cards";
 
 type ContentType = "products" | "subcategories";
 
-interface CompleteSectionProps {
+interface CompleteSectionProps<T> {
   title?: string;
-  fetchFunction: () => Promise<Product[]>;
+  fetchFunction: (slug?: string) => Promise<T[]>;
+  slug?: string;
   renderType?: RenderType;
   contentType?: ContentType;
   skeleton?: ReactNode;
@@ -22,7 +22,7 @@ interface CompleteSectionProps {
   showTitle?: boolean;
 }
 
-export default function CompleteSection({
+export default function CompleteSection<T>({
   title,
   fetchFunction,
   renderType = "carousel",
@@ -33,7 +33,8 @@ export default function CompleteSection({
   titleClassName = "h2-bold mb-7",
   footer = <Button className="w-20 mr-auto">المزيد</Button>,
   showTitle = true,
-}: CompleteSectionProps) {
+  slug,
+}: CompleteSectionProps<T>) {
   return (
     <section className={className}>
       {/* Static title - renders immediately */}
@@ -47,6 +48,7 @@ export default function CompleteSection({
             renderType={renderType}
             contentType={contentType}
             queryKey={`section-${title || "unknown"}`}
+            slug={slug}
           />
         </Suspense>
       </LazySection>

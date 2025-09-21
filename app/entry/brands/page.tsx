@@ -11,8 +11,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { Brand } from "@/types";
 import { prisma } from "@/db/prisma";
+import { requireAdminEntry } from "@/lib/auth-guard";
 
-export default async function CategoryPage() {
+export default async function BrandPage() {
+  await requireAdminEntry();
   const brands = (await prisma.brand.findMany({
     select: {
       id: true,

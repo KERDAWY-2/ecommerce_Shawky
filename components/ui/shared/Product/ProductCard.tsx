@@ -5,6 +5,7 @@ import { Badge } from "../../badge";
 import { Card, CardContent, CardTitle } from "../../card";
 import { Product } from "@/types";
 import ProductDialog from "./ProductModal";
+import { formatCurrency } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
@@ -75,10 +76,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 <div className="flex flex-col items-end gap-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-base line-through text-muted-foreground">
-                      EGP {Number(product.price).toFixed(2)}
+                      {formatCurrency(product.price)}
                     </span>
                     <span className="text-xl font-bold text-primary">
-                      EGP {Number(product.salePrice).toFixed(2)}
+                      {formatCurrency(product.salePrice!)}
                     </span>
                   </div>
                   <span className="text-sm text-primary font-medium">
@@ -87,7 +88,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 </div>
               ) : (
                 <span className="text-xl font-bold text-primary">
-                  EGP {Number(product.price).toFixed(2)}
+                  {formatCurrency(product.price)}
                 </span>
               )}
             </div>

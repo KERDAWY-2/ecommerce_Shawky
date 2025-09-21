@@ -4,8 +4,14 @@ import {
   getAttributesBySubCategoryId,
   getSubcategoriesByCategoryId,
 } from "@/lib/actions/Data_Entry/CRUDSProduct";
-import type { Filter } from "@/types";
-import React, { createContext, useReducer, useContext, ReactNode } from "react";
+import type { Filter, Product } from "@/types";
+import React, {
+  createContext,
+  useReducer,
+  useContext,
+  ReactNode,
+  useCallback,
+} from "react";
 
 // ==================
 // Types
@@ -19,20 +25,26 @@ interface State {
   brands: Brand[];
   subcategories: SubCategory[];
   attributes: Filter[];
+  products: Product[];
+  productCount: number;
 }
 
 type Action =
   | { type: "SET_SUBCATEGORIES"; payload: SubCategory[] }
-  | { type: "SET_ATTRIBUTES"; payload: Filter[] };
+  | { type: "SET_ATTRIBUTES"; payload: Filter[] }
+  | { type: "CLEAR_PRODUCTS" }
+  | { type: "CLEAR_ATTRIBUTES" };
 
 const createInitialState = (
   categories: Category[],
   brands: Brand[]
 ): State => ({
-  categories,
-  brands,
+  categories: categories || [],
+  brands: brands || [],
   subcategories: [],
   attributes: [],
+  products: [],
+  productCount: 0,
 });
 
 function reducer(state: State, action: Action): State {
@@ -42,12 +54,27 @@ function reducer(state: State, action: Action): State {
         ...state,
         subcategories: action.payload,
         attributes: [], // Clear attributes when subcategories change
+        products: [], // Clear products when subcategories change
+        productCount: 0, // Clear product count
       };
 
     case "SET_ATTRIBUTES":
       return {
         ...state,
         attributes: action.payload,
+      };
+
+    case "CLEAR_PRODUCTS":
+      return {
+        ...state,
+        products: [],
+        productCount: 0,
+      };
+
+    case "CLEAR_ATTRIBUTES":
+      return {
+        ...state,
+        attributes: [],
       };
 
     default:
@@ -61,6 +88,8 @@ function reducer(state: State, action: Action): State {
 type ProductFormContextType = State & {
   fetchSubcategories: (categoryId: string) => Promise<void>;
   fetchAttributes: (subcategoryId: string) => Promise<void>;
+  clearProducts: () => void;
+  clearAttributes: () => void;
 };
 
 const ProductFormContext = createContext<ProductFormContextType | undefined>(
@@ -72,20 +101,20 @@ const ProductFormContext = createContext<ProductFormContextType | undefined>(
 // ==================
 export function ProductFormProvider({
   children,
-  categories,
-  brands,
+  categories = [],
+  brands = [],
 }: {
   children: ReactNode;
-  categories: Category[];
-  brands: Brand[];
+  categories?: Category[];
+  brands?: Brand[];
 }) {
   const [state, dispatch] = useReducer(
     reducer,
     createInitialState(categories, brands)
   );
 
-  // Fetch subcategories
-  const fetchSubcategories = async (categoryId: string) => {
+  // Fetch subcategories (memoized)
+  const fetchSubcategories = useCallback(async (categoryId: string) => {
     if (!categoryId) return;
 
     try {
@@ -94,10 +123,10 @@ export function ProductFormProvider({
     } catch (error) {
       console.error("Failed to fetch subcategories:", error);
     }
-  };
+  }, []);
 
-  // Fetch attributes
-  const fetchAttributes = async (subcategoryId: string) => {
+  // Fetch attributes (memoized)
+  const fetchAttributes = useCallback(async (subcategoryId: string) => {
     if (!subcategoryId) return;
 
     try {
@@ -106,7 +135,17 @@ export function ProductFormProvider({
     } catch (error) {
       console.error("Failed to fetch attributes:", error);
     }
-  };
+  }, []);
+
+  // Clear products
+  const clearProducts = useCallback(() => {
+    dispatch({ type: "CLEAR_PRODUCTS" });
+  }, []);
+
+  // Clear attributes
+  const clearAttributes = useCallback(() => {
+    dispatch({ type: "CLEAR_ATTRIBUTES" });
+  }, []);
 
   return (
     <ProductFormContext.Provider
@@ -114,6 +153,8 @@ export function ProductFormProvider({
         ...state,
         fetchSubcategories,
         fetchAttributes,
+        clearProducts,
+        clearAttributes,
       }}
     >
       {children}

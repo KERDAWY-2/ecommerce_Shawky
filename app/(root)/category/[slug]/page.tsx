@@ -14,9 +14,9 @@ export default async function CategoryPage(props: {
   )) as SubCategory[];
 
   return (
-    <div>
+    <div className="p-8">
       <h2 className="h2-bold mb-5">الكتالوج</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 ">
         {subcategories.map((sub) => (
           <Link key={sub.id} href={`/subcategory/${sub.slug}`}>
             <Card className="hover:shadow-lg transition-shadow cursor-pointer overflow-hidden">

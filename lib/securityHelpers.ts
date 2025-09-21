@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // ========== SECURITY PATTERNS ==========
 const DANGEROUS_PATTERNS =
-  /(<|>|script|javascript|eval|alert|confirm|prompt|sql|select|insert|update|delete|drop|union|exec|cmd|sh|bash|\$where|\$regex|onload|onclick|onerror|href\s*=|src\s*=|\.\.\/|%2e%2e|exec\(|\beval\b)/gi;
+  /\b(<|>|script|javascript|eval|alert|confirm|prompt|sql|select|insert|update|delete|drop|union|exec|cmd|sh|bash|\$where|\$regex|onload|onclick|onerror|href\s*=|src\s*=|\.\.\/|%2e%2e|exec\(|\beval\b)\b/gi;
 
 const CONTROL_CHARS = /[\x00-\x1F\x7F-\x9F]/g;
 

@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { SearchIcon, Loader2, SearchX } from "lucide-react";
+import { Loader2, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -70,7 +69,7 @@ const Search = () => {
   };
 
   return (
-    <div className="relative w-96" dir="rtl">
+    <div className="relative md:w-80 mt-5 md:mt-0" dir="rtl">
       <form onSubmit={handleSubmit} className="relative">
         <Input
           type="search"
@@ -81,14 +80,14 @@ const Search = () => {
           onBlur={handleBlur}
           onFocus={() => query.length >= 3 && setShowDropdown(true)}
         />
-        <Button
+        {/* <Button
           type="submit"
           variant="ghost"
           size="icon"
           className="absolute right-0 top-0 h-full px-3"
         >
           <SearchIcon className="h-5 w-5 text-primary" />
-        </Button>
+        </Button> */}
       </form>
 
       {showDropdown && (
@@ -132,12 +131,12 @@ const Search = () => {
                   </div>
                 ))}
                 <div className="p-3 text-center">
-                  <Link
+                  {/* <Link
                     href={`/search?q=${encodeURIComponent(query)}`}
                     className="text-sm text-primary hover:underline"
                   >
                     عرض جميع النتائج لـ {query}
-                  </Link>
+                  </Link> */}
                 </div>
               </>
             ) : hasSearched && suggestions.length === 0 ? (
@@ -154,12 +153,12 @@ const Search = () => {
                       جرب البحث بكلمات مختلفة أو تحقق من الإملاء
                     </p>
                   </div>
-                  <Link
+                  {/* <Link
                     href="/"
                     className="text-xs text-primary hover:underline mt-2"
                   >
                     البحث في جميع المنتجات
-                  </Link>
+                  </Link> */}
                 </div>
               </div>
             ) : null}

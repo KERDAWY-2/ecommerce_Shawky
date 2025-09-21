@@ -7,7 +7,7 @@ import Search from "./Search";
 async function Header() {
   return (
     <header className="border-b ">
-      <div className="py-4 flex-between px-2 ">
+      <div className="py-4 flex-between px-2 flex-wrap">
         <div className="flex-start">
           <Link href="/" className="flex-start mr-4">
             <Image

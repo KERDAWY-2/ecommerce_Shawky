@@ -2,7 +2,7 @@ import Pagination from "@/components/Pagination";
 import { getAllAdminOrders } from "@/lib/actions/order";
 import { Metadata } from "next";
 import OrdersList from "./OrdersList";
-import { requireRole } from "@/lib/auth-guard";
+import { requireAdmin } from "@/lib/auth-guard";
 
 export const metadata: Metadata = {
   title: "Admin Orders",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 async function AdminOrdersPage(props: {
   searchParams: Promise<{ page: string; query: string }>;
 }) {
-  await requireRole("ADMIN");
+  await requireAdmin();
   const { page } = await props.searchParams;
   const { query } = await props.searchParams;
 

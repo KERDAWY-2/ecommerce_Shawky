@@ -102,13 +102,15 @@
   }
 } */
 
+/* @apply max-w-[95%] lg:mx-auto pb-36 md:px-10 w-full; */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer utilities {
   .wrapper {
-    @apply max-w-[95%] lg:mx-auto pb-36 md:px-10 w-full;
+    @apply pb-36 md:px-2 w-full;
   }
   .non-wrap {
     @apply lg:mx-auto w-full;

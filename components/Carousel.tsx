@@ -8,9 +8,9 @@ import useEmblaCarousel from "embla-carousel-react";
 const getSlidesPerView = () => {
   if (typeof window === "undefined") return 1;
   const width = window.innerWidth;
-  if (width >= 1024) return 3; // Desktop: 3 slides
-  if (width >= 768) return 2; // Tablet: 2 slides
-  return 1; // Mobile: 1 slide
+  if (width >= 1024) return 4; // lg and above: 4 slides
+  if (width >= 768) return 3; // md and above: 3 slides
+  return 2; // Mobile: 2 slides
 };
 
 // Debounce utility to limit resize event frequency
@@ -37,7 +37,6 @@ interface CarouselProps<T> {
   items: T[];
   renderCard: (item: T, index: number) => ReactNode;
   className?: string;
-  showNavigation?: boolean;
   showDots?: boolean;
   loop?: boolean;
   direction?: "ltr" | "rtl";
@@ -49,7 +48,6 @@ export default function Carousel<T>({
   items,
   renderCard,
   className = "",
-  showNavigation = false,
   showDots = true,
   loop = true,
   direction = "rtl",
@@ -103,7 +101,7 @@ export default function Carousel<T>({
     onSelect();
     setScrollSnaps(emblaApi.scrollSnapList());
     emblaApi.on("select", onSelect);
-    emblaApi.on("reInit", onSelect); // Handle resize or reInit events
+    emblaApi.on("reInit", onSelect);
 
     return () => {
       emblaApi.off("select", onSelect);
@@ -112,14 +110,6 @@ export default function Carousel<T>({
   }, [emblaApi, onSelect]);
 
   // Navigation functions
-  const scrollPrev = useCallback(() => {
-    if (emblaApi) emblaApi.scrollPrev();
-  }, [emblaApi]);
-
-  const scrollNext = useCallback(() => {
-    if (emblaApi) emblaApi.scrollNext();
-  }, [emblaApi]);
-
   const scrollTo = useCallback(
     (index: number) => {
       if (emblaApi) emblaApi.scrollTo(index);
@@ -130,12 +120,12 @@ export default function Carousel<T>({
   // Calculate basis class based on slides per view
   const getBasisClass = () => {
     switch (slidesPerView) {
+      case 4:
+        return "basis-1/4";
       case 3:
         return "basis-1/3";
-      case 2:
-        return "basis-1/2";
       default:
-        return "basis-full";
+        return "basis-1/2";
     }
   };
 
@@ -170,52 +160,6 @@ export default function Carousel<T>({
           ))}
         </div>
       </div>
-
-      {/* Navigation Buttons - Show only if items exceed visible slides */}
-      {showNavigation && items.length > slidesPerView && (
-        <>
-          <button
-            onClick={scrollPrev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all duration-200 z-10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            aria-label="Previous slide"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-6 h-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15.75 19.5L8.25 12l7.5-7.5"
-              />
-            </svg>
-          </button>
-          <button
-            onClick={scrollNext}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all duration-200 z-10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            aria-label="Next slide"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-6 h-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8.25 4.5l7.5 7.5-7.5 7.5"
-              />
-            </svg>
-          </button>
-        </>
-      )}
 
       {/* Dot Navigation - Show only if snaps exceed 1 */}
       {showDots && scrollSnaps.length > 1 && (

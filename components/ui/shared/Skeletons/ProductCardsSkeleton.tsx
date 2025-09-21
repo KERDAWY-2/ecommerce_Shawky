@@ -1,6 +1,6 @@
 export function ProductCardsSkeleton({ num = 3 }: { num?: number }) {
   return (
-    <div className="grid grid-cols-3 gap-4">
+    <div className="grid grid-cols-4 gap-4">
       {[...Array(num)].map((_, i) => (
         <div key={i} className="animate-pulse">
           <div className="aspect-square bg-gray-200 rounded-lg" />

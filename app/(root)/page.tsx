@@ -1,29 +1,25 @@
-import { AirConditionProductsSection } from "@/components/ui/shared/Home/AirCondition";
-import { FrankyProductsSection } from "@/components/ui/shared/Home/Franky";
-import { GebritProductsSection } from "@/components/ui/shared/Home/Gebrit";
-import GrohyProductsSection from "@/components/ui/shared/Home/Grohy";
-import HeroBanner from "@/components/ui/shared/Home/HeroBanner";
-import { MixersSubcategoriesSection } from "@/components/ui/shared/Home/Mixers";
-import ShniderProductsSection from "@/components/ui/shared/Home/Shnider";
-import TodayDealsProductsSection from "@/components/ui/shared/Home/TodayOffers";
+// app/page.tsx (Server Component)
 import type { Metadata } from "next";
+import HeroBanner from "@/components/ui/shared/Home/HeroBanner";
+import MainCategoriesSection from "@/components/ui/shared/Home/MainCategories";
+import AnimatedCategoriesSection from "@/components/ui/shared/Home/AnimatedCategorySection";
+import BrandsCarouselSection from "@/components/ui/shared/Home/BrandSlider";
+import HomeSections from "@/components/ui/shared/Home/HomeSections";
 
 export const revalidate = 0;
+
 export const metadata: Metadata = {
   title: "Home",
 };
 
-export default async function Home() {
+export default function Home() {
   return (
     <>
       <HeroBanner />
-      <GrohyProductsSection />
-      <FrankyProductsSection />
-      <AirConditionProductsSection />
-      <MixersSubcategoriesSection />
-      <GebritProductsSection />
-      <ShniderProductsSection />
-      <TodayDealsProductsSection />
+      <MainCategoriesSection />
+      <AnimatedCategoriesSection />
+      <BrandsCarouselSection />
+      <HomeSections />
     </>
   );
 }

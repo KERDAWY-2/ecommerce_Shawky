@@ -11,9 +11,10 @@ type RenderType = "carousel" | "cards";
 type ContentType = "products" | "subcategories";
 
 interface DynamicComponentProps<T> {
-  fetchFunction: () => Promise<T[]>;
+  fetchFunction: (slug?: string) => Promise<T[]>;
   renderType?: RenderType;
   contentType: ContentType;
+  slug?: string;
   queryKey: string; // Unique key for caching
 }
 
@@ -22,6 +23,7 @@ function DynamicComponent<T>({
   renderType = "carousel",
   contentType,
   queryKey,
+  slug,
 }: DynamicComponentProps<T>) {
   const {
     data: items,
@@ -29,7 +31,7 @@ function DynamicComponent<T>({
     error,
   } = useQuery({
     queryKey: [queryKey],
-    queryFn: fetchFunction,
+    queryFn: () => fetchFunction(slug),
     staleTime: 60 * 60 * 1000, // Cache for 1 hour
   });
 

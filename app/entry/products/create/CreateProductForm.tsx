@@ -12,6 +12,7 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
@@ -23,6 +24,7 @@ import { useRouter } from "next/navigation";
 import { createOrUpdateProduct } from "@/lib/actions/Data_Entry/CRUDSProduct";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export type ProductFormType = z.infer<typeof productSchema>;
 
@@ -57,6 +59,7 @@ export default function CreateProductForm({
   });
 
   const router = useRouter();
+  console.log(productToEdit);
 
   // Handle name change - auto generate slug
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -94,7 +97,7 @@ export default function CreateProductForm({
       toast({
         description: result.message,
       });
-      router.push("/admin/products");
+      router.push("/entry/products");
     } else {
       toast({
         variant: "destructive",
@@ -266,8 +269,33 @@ export default function CreateProductForm({
           )}
         />
 
+        <FormField
+          control={form.control}
+          name="isTodayOffer"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start space-x-2 space-y-0">
+              <FormControl>
+                <Checkbox
+                  checked={!!field.value} // ensure boolean
+                  onCheckedChange={(checked) => field.onChange(checked)} // RHF boolean update
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>عرض اليوم</FormLabel>
+                <FormDescription>
+                  حدد هذا الخيار لعرض المنتج ضمن عروض اليوم
+                </FormDescription>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         {/* Category / Subcategory / Brand Selects */}
-        <CategorySelectors form={form} />
+        <CategorySelectors
+          form={form}
+          subcategoryIdEdit={productToEdit?.subcategoryId}
+        />
 
         {/* Attributes with radio buttons */}
         <AttributeRadios form={form} />

@@ -128,15 +128,8 @@ export const config: NextAuthConfig = {
         /\/profile/,
         /\/user\/(.*)/,
         /\/order\/(.*)/,
-        /\/order-follow\/(.*)/,
-        /\/admin/,
-        /\/delivery$/,
-        /\/delivery/,
-        /\/delivery\/assigned/,
-        /\/delivery\/order\/(.*)/,
-        /\/delivery\/support/,
-        /\/delivery\/history/,
-        /\/support/,
+        /\/admin\/(.*)/,
+        /\/entry\/(.*)/,
       ];
 
       // Get pathname from the req URL object

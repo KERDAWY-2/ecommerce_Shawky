@@ -134,7 +134,7 @@ function ProductDialog({ slug }: ProductDialogProps) {
                 {/* Pricing Section - Executive Style */}
                 <div className="bg-slate-50 rounded-xl p-6">
                   <div className="text-right">
-                    {product.discount && product.salePrice ? (
+                    {product.discount != 0 && product.salePrice ? (
                       <div className="space-y-3">
                         <div className="flex items-baseline justify-end space-x-4 rtl:space-x-reverse">
                           <span className="text-3xl font-bold text-primary">

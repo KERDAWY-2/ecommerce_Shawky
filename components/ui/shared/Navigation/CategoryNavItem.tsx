@@ -14,7 +14,7 @@ import { Category } from "@/types";
 export function CategoryNavItem() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Fetch categories only when the menu is opened (on hover)
+  // Fetch categories onlzzy when the menu is opened (on hover)
   const {
     data: categories = [],
     isLoading: loading,

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import getSlug from "speakingurl";
 import { Filter, FilterOption } from "@/types";
 import { uploadImageToImgBB } from "@/lib/imgBB";
+import { requireAdminEntryAction } from "@/lib/auth-guard";
 
 // add option to a specific attribute ( filter )
 export async function addOptionToAttribute({
@@ -15,6 +16,7 @@ export async function addOptionToAttribute({
   displayName: string;
 }) {
   try {
+    await requireAdminEntryAction();
     const value = getSlug(displayName, { lang: "ar" });
 
     await prisma.attributeOption.create({
@@ -34,6 +36,7 @@ export async function addOptionToAttribute({
 
 //when user select category this function called to get the attributes and filters to this category
 export async function getAttributesByCategoryId(categoryId: string) {
+  await requireAdminEntryAction();
   const attributes = await prisma.attribute.findMany({
     where: { categoryId },
     select: {
@@ -84,6 +87,7 @@ export async function createOrUpdateSubCategory(
   isEditSession = false
 ) {
   try {
+    await requireAdminEntryAction();
     let image: string;
 
     if (typeof payload.image === "string") {
@@ -160,6 +164,7 @@ export async function createOrUpdateSubCategory(
 }
 
 export async function getSubCategoryForEdit(id: string) {
+  await requireAdminEntryAction();
   const subCategory = await prisma.subCategory.findUnique({
     where: { id },
     select: {
@@ -249,6 +254,7 @@ export async function getSubCategoryForEdit(id: string) {
 }
 
 export async function getSubcategoriesByCategoryId(categoryId: string) {
+  await requireAdminEntryAction();
   const subcategories = await prisma.subCategory.findMany({
     where: { categoryId },
     orderBy: { createdAt: "desc" },

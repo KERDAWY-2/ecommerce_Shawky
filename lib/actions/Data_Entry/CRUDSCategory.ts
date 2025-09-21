@@ -1,8 +1,10 @@
 "use server";
 import { prisma } from "@/db/prisma";
+import { requireAdminEntryAction } from "@/lib/auth-guard";
 import { uploadImageToImgBB } from "@/lib/imgBB";
 
 export async function getAllAttributes() {
+  await requireAdminEntryAction();
   const attributes = await prisma.attribute.findMany({
     select: {
       id: true,
@@ -22,6 +24,7 @@ export async function createCategoryWithAttributes(data: {
   existingAttributeIds?: string[];
 }) {
   try {
+    await requireAdminEntryAction();
     if (typeof data.image === "string") return;
 
     const image = await uploadImageToImgBB(data.image!);
@@ -50,6 +53,7 @@ export async function createCategoryWithAttributes(data: {
 }
 
 export async function getCategoryForEdit(id: string) {
+  await requireAdminEntryAction();
   const cat = await prisma.category.findUnique({
     where: { id },
     select: {
@@ -91,6 +95,7 @@ export async function updateCategoryWithAttributes(data: {
   existingAttributeIds?: string[];
 }) {
   try {
+    await requireAdminEntryAction();
     let image: string | undefined;
 
     if (data.image instanceof File) {
@@ -126,6 +131,7 @@ export async function updateCategoryWithAttributes(data: {
 }
 
 export async function getAllCategoriesWithAttributes() {
+  await requireAdminEntryAction();
   const cats = await prisma.category.findMany({
     include: {
       attributes: {

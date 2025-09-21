@@ -96,3 +96,15 @@ export async function getBrandProducts(slug: string, page: number) {
     totalCount,
   };
 }
+
+export async function getBrandsHome() {
+  const brands = await prisma.brand.findMany({
+    select: {
+      name: true,
+      logo: true,
+      slug: true,
+    },
+  });
+
+  return JSON.parse(JSON.stringify(brands));
+}

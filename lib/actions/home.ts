@@ -9,6 +9,15 @@ export async function getDummyProducts() {
 
   return JSON.parse(JSON.stringify(products));
 }
+export async function getTodayOffersHome() {
+  const products = await prisma.product.findMany({
+    take: 6,
+    orderBy: { createdAt: "desc" },
+    where: { isTodayOffer: true },
+  });
+
+  return JSON.parse(JSON.stringify(products));
+}
 
 export async function getDummySubCategories() {
   const cats = await prisma.subCategory.findMany({

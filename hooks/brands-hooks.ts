@@ -7,6 +7,7 @@ import {
   getBrandMetaData,
   getBrandProducts,
   getBrands,
+  getBrandsHome,
 } from "@/lib/actions/brand";
 
 // Hook for fetching fetching category for brand filtering
@@ -83,4 +84,16 @@ export function useGetBrandProducts() {
     data: queryResult.data?.brandProducts,
     totalCount: queryResult.data?.totalCount || 0,
   };
+}
+
+export function useGetBrandsHome() {
+  return useQuery({
+    queryKey: ["home-brands"],
+    queryFn: async () => {
+      const brands = await getBrandsHome();
+      return brands;
+    },
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
 }

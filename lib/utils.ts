@@ -13,42 +13,6 @@ export function formatNumberWithDecimal(num: number): string {
   return decimal ? `${int}.${decimal.padEnd(2, "0")}` : `${int}.00`;
 }
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "EGP",
-  minimumFractionDigits: 2,
-});
-
-// Format currency using the formatter above
-export function formatCurrency(amount: number | string | null) {
-  if (typeof amount === "number") {
-    return CURRENCY_FORMATTER.format(amount);
-  } else if (typeof amount === "string") {
-    return CURRENCY_FORMATTER.format(Number(amount));
-  } else {
-    return "NaN";
-  }
-}
-
-export const getAddress = async ({
-  latitude,
-  longitude,
-}: {
-  latitude: number;
-  longitude: number;
-}) => {
-  try {
-    const res = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}`
-    );
-    if (!res.ok) throw new Error("Failed to fetch address");
-    const data = await res.json();
-    return data;
-  } catch (err) {
-    throw err;
-  }
-};
-
 // Format Number
 const NUMBER_FORMATTER = new Intl.NumberFormat("en-US");
 
@@ -56,6 +20,31 @@ export function formatNumber(number: number) {
   return NUMBER_FORMATTER.format(number);
 }
 
+export function formatCurrency(amount: number | string | null): string {
+  if (amount === null || amount === undefined) {
+    return "0 EGP";
+  }
+
+  let numericAmount: number;
+  if (typeof amount === "string") {
+    numericAmount = parseFloat(amount);
+    if (isNaN(numericAmount)) {
+      return "0 EGP";
+    }
+  } else if (typeof amount === "number") {
+    numericAmount = amount;
+  } else {
+    return "0 EGP";
+  }
+
+  // Round to nearest whole number
+  const roundedAmount = Math.round(numericAmount);
+
+  // Format with thousand separators using Arabic locale
+  const formattedNumber = roundedAmount.toLocaleString("us-en");
+
+  return `${formattedNumber} EGP`;
+}
 // Shorten UUID
 export function formatId(id: string) {
   return `..${id.substring(id.length - 6)}`;

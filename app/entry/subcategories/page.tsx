@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { redirect } from "next/navigation";
 import { getSubcategoriesByCategoryId } from "@/lib/actions/Data_Entry/CRUDSSubcategory";
+import { requireAdminEntry } from "@/lib/auth-guard";
 
 async function handleSubmit(formData: FormData) {
   "use server";
@@ -42,6 +43,7 @@ interface SubCategory {
 export default async function SubcategoriesPage(props: {
   searchParams: Promise<{ categoryId: string }>;
 }) {
+  await requireAdminEntry();
   const categories = await prisma.category.findMany({
     select: { id: true, name: true },
   });

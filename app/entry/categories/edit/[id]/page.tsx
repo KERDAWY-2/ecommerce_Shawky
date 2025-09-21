@@ -3,8 +3,10 @@ import {
   getCategoryForEdit,
 } from "@/lib/actions/Data_Entry/CRUDSCategory";
 import CategoryForm from "../../CategoryForm";
+import { requireAdminEntry } from "@/lib/auth-guard";
 
 async function EditCategoryPage(props: { params: Promise<{ id: string }> }) {
+  await requireAdminEntry();
   const { id } = await props.params;
   const attributes = await getAllAttributes();
 

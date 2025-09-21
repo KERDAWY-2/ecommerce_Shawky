@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from "@/db/prisma";
+import { requireAdminEntryAction } from "@/lib/auth-guard";
 import { uploadImageToImgBB } from "@/lib/imgBB";
 import { revalidatePath } from "next/cache";
 
@@ -16,6 +17,7 @@ export async function createOrUpdateBrand(
   isEditSession = false
 ) {
   try {
+    await requireAdminEntryAction();
     let logo: string;
     let banner: string;
 

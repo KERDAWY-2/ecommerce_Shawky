@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { RES_PER_PAGE } from "../constants";
 import { getFuzzyMatches } from "../utils";
 import { updateProfileSchema } from "../validators";
+import { requireAdminAction } from "../auth-guard";
 
 export async function getUser(id: string) {
   const user = await prisma.user.findFirst({
@@ -190,10 +191,7 @@ export async function getOrderById(id: string) {
 
 export async function updateOrderToPaid(orderId: string) {
   try {
-    const session = await auth();
-    if (!session || session.user.role !== "ADMIN")
-      throw new Error("not allowed");
-
+    await requireAdminAction();
     const order = await prisma.order.findFirst({
       where: { id: orderId },
       include: { orderItems: true },
@@ -236,10 +234,7 @@ export async function updateOrderToPaid(orderId: string) {
 
 export async function updateOrderToDelevierd(orderId: string) {
   try {
-    const session = await auth();
-    if (!session || session.user.role !== "ADMIN")
-      throw new Error("not allowed");
-
+    await requireAdminAction();
     const order = await prisma.order.findFirst({
       where: { id: orderId },
     });
@@ -275,6 +270,8 @@ export async function getAllAdminOrders(
   query: string,
   limit = RES_PER_PAGE
 ) {
+  await requireAdminAction();
+
   const normalized = query?.trim().toLowerCase();
   const skip = (page - 1) * limit;
 
@@ -316,10 +313,7 @@ export async function getAllAdminOrders(
 
 export async function deleteOrder(id: string) {
   try {
-    const session = await auth();
-
-    if (!session || session.user.role !== "ADMIN")
-      throw new Error("Not allowed");
+    await requireAdminAction();
     await prisma.order.delete({
       where: { id },
     });

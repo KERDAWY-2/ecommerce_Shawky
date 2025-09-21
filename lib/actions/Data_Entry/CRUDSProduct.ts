@@ -1,10 +1,13 @@
 "use server";
 
+import { ProductFormType } from "@/app/entry/products/create/CreateProductForm";
 import { prisma } from "@/db/prisma";
+import { requireAdminEntryAction } from "@/lib/auth-guard";
+import { RES_PER_PAGE } from "@/lib/constants";
 import { uploadMultipleImagesToImgBB } from "@/lib/imgBB";
-import { ProductFormType } from "@/lib/validators";
 
 export async function getAllCategories() {
+  await requireAdminEntryAction();
   const cats = await prisma.category.findMany({
     select: {
       id: true,
@@ -16,6 +19,7 @@ export async function getAllCategories() {
 }
 
 export async function getAllBrands() {
+  await requireAdminEntryAction();
   const brands = await prisma.brand.findMany({
     select: {
       id: true,
@@ -27,6 +31,7 @@ export async function getAllBrands() {
 }
 
 export async function getSubcategoriesByCategoryId(categoryId: string) {
+  await requireAdminEntryAction();
   const subcats = await prisma.subCategory.findMany({
     where: { categoryId },
     select: {
@@ -39,6 +44,7 @@ export async function getSubcategoriesByCategoryId(categoryId: string) {
 }
 
 export async function getAttributesBySubCategoryId(subcategoryId: string) {
+  await requireAdminEntryAction();
   const allowedOptions = await prisma.subCategoryAttributeOption.findMany({
     where: { subcategoryId },
     include: {
@@ -83,6 +89,7 @@ export async function createOrUpdateProduct(
   formData: ProductFormType,
   isEditSession = false
 ) {
+  await requireAdminEntryAction();
   const {
     id,
     name,
@@ -127,8 +134,8 @@ export async function createOrUpdateProduct(
             shortDesc,
             sku,
             price,
-            discount: discount || 0,
-            salePrice,
+            discount: discount === 0 ? null : discount,
+            salePrice: discount === 0 ? null : salePrice,
             stock,
             isTodayOffer,
             subcategoryId,
@@ -151,8 +158,8 @@ export async function createOrUpdateProduct(
             shortDesc,
             sku,
             price,
-            discount: discount || 0,
-            salePrice,
+            discount: discount === 0 ? null : discount,
+            salePrice: discount === 0 ? null : salePrice,
             stock,
             isTodayOffer,
             subcategoryId,
@@ -196,6 +203,7 @@ export async function createOrUpdateProduct(
 }
 
 export async function getProductForEdit(productId: string) {
+  await requireAdminEntryAction();
   const product = await prisma.product.findUnique({
     where: { id: productId },
     include: {
@@ -235,4 +243,71 @@ export async function getProductForEdit(productId: string) {
     attributes,
     // in the format { [attributeId]: selectedValue }
   };
+}
+
+export async function getCategoryEditBySubcategoryId(id: string) {
+  await requireAdminEntryAction();
+  const category = await prisma.subCategory.findUnique({
+    where: { id },
+    include: {
+      category: {
+        select: {
+          name: true,
+          id: true,
+        },
+      },
+    },
+  });
+
+  if (!category) throw new Error("المنتج غير موجود");
+
+  return {
+    name: category.category.name,
+    id: category.category.id,
+  };
+}
+
+export async function getProductsBySubcategory(
+  page: number,
+  subcategoryId?: string
+) {
+  await requireAdminEntryAction();
+  let where = {};
+
+  if (subcategoryId) where = { subcategoryId };
+  try {
+    const products = await prisma.product.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        shortDesc: true,
+        sku: true,
+        price: true,
+        discount: true,
+        salePrice: true,
+        stock: true,
+        images: true,
+        isTodayOffer: true,
+      },
+
+      take: RES_PER_PAGE,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * RES_PER_PAGE,
+    });
+
+    const productCount = await prisma.product.count({
+      where: { subcategoryId },
+    });
+
+    return {
+      products: JSON.parse(JSON.stringify(products)),
+      productCount,
+    };
+  } catch (error) {
+    console.error("Error fetching products by subcategory:", error);
+    throw new Error("Failed to fetch products");
+  }
 }

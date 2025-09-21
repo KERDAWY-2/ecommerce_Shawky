@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
-import { Menu, LayoutList, Package } from "lucide-react";
+import { Menu, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -22,12 +22,12 @@ const links = [
     icon: Package,
     description: "رؤيه طلبات العملاء",
   },
-  {
-    title: "المستخدمين",
-    href: "/admin/users",
-    icon: LayoutList,
-    description: "اداره وصول المستخدمين",
-  },
+  // {
+  //   title: "المستخدمين",
+  //   href: "/admin/users",
+  //   icon: LayoutList,
+  //   description: "اداره وصول المستخدمين",
+  // },
 ];
 
 const MainNav = ({

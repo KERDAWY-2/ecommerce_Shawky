@@ -25,7 +25,7 @@ export async function signInCredentials(data: {
 
     return {
       success: false,
-      message: error.message || "بيانات تسجيل الدخول غير صحيحة",
+      message: "بيانات تسجيل الدخول غير صحيحة",
     };
   }
 }
