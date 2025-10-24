@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 import { prisma } from "@/db/prisma";
 import { requireAdminEntryAction } from "@/lib/auth-guard";
-import { uploadImageToImgBB } from "@/lib/imgBB";
+import { uploadFile } from "@/lib/fileUpload";
 
 export async function getAllAttributes() {
   await requireAdminEntryAction();
@@ -25,14 +26,22 @@ export async function createCategoryWithAttributes(data: {
 }) {
   try {
     await requireAdminEntryAction();
-    if (typeof data.image === "string") return;
+    let imageUrl: string | undefined = undefined;
 
-    const image = await uploadImageToImgBB(data.image!);
+    if (data.image instanceof File) {
+      const uploadRes = await uploadFile(data.image, "categories");
+      if (!uploadRes.success)
+        throw new Error(uploadRes.message || "Image upload failed");
+      imageUrl = uploadRes.urls[0]; // Always array, take the first if only one image
+    } else if (typeof data.image === "string" && data.image.length > 0) {
+      imageUrl = data.image;
+    }
+
     await prisma.category.create({
       data: {
         name: data.name,
         slug: data.slug,
-        image,
+        image: imageUrl,
         attributes: {
           create: data.newAttributes || [],
           connect: (data.existingAttributeIds || []).map((id) => ({ id })),
@@ -44,10 +53,10 @@ export async function createCategoryWithAttributes(data: {
       success: true,
       message: "✅ تم إنشاء القسم بنجاح",
     };
-  } catch {
+  } catch (error: any) {
     return {
       success: false,
-      message: "❌ حدث خطأ أثناء الإنشاء",
+      message: error.message ?? "❌ حدث خطأ أثناء الإنشاء",
     };
   }
 }
@@ -76,7 +85,7 @@ export async function getCategoryForEdit(id: string) {
     id: cat.id,
     name: cat.name,
     slug: cat.slug,
-    image: cat.image ?? undefined,
+    image: cat.image ?? undefined, // Ensures string | undefined, fixes TS mismatch
     attributes: cat.attributes.map((attr) => ({
       isNew: false,
       existingId: attr.id,
@@ -99,7 +108,10 @@ export async function updateCategoryWithAttributes(data: {
     let image: string | undefined;
 
     if (data.image instanceof File) {
-      image = await uploadImageToImgBB(data.image);
+      const uploadRes = await uploadFile(data.image, "categories");
+      if (!uploadRes.success)
+        throw new Error(uploadRes.message || "Image upload failed");
+      image = uploadRes.urls[0];
     } else if (typeof data.image === "string" && data.image.length > 0) {
       image = data.image;
     }
@@ -121,7 +133,6 @@ export async function updateCategoryWithAttributes(data: {
       success: true,
       message: "✅ تم تحديث القسم بنجاح",
     };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     return {
       success: false,

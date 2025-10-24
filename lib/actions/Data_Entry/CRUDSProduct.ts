@@ -4,7 +4,7 @@ import { ProductFormType } from "@/app/entry/products/create/CreateProductForm";
 import { prisma } from "@/db/prisma";
 import { requireAdminEntryAction } from "@/lib/auth-guard";
 import { RES_PER_PAGE } from "@/lib/constants";
-import { uploadMultipleImagesToImgBB } from "@/lib/imgBB";
+import { uploadFile } from "@/lib/fileUpload";
 
 export async function getAllCategories() {
   await requireAdminEntryAction();
@@ -85,6 +85,7 @@ export async function getAttributesBySubCategoryId(subcategoryId: string) {
   return Object.values(grouped);
 }
 
+// Main product create/update function using new image upload logic
 export async function createOrUpdateProduct(
   formData: ProductFormType,
   isEditSession = false
@@ -110,11 +111,13 @@ export async function createOrUpdateProduct(
 
   let imageUrls: string[] = [];
 
-  // ✅ Handle images as string[] or File[]
+  // Handle images: File[] or string[]
   if (typeof images[0] === "string") {
     imageUrls = images as string[];
   } else if (images[0] instanceof File) {
-    imageUrls = await uploadMultipleImagesToImgBB(images as File[]);
+    const res = await uploadFile(images as File[], "products");
+    if (!res.success) throw new Error(res.message ?? "فشل رفع الصور");
+    imageUrls = res.urls;
   } else {
     throw new Error("Invalid image format.");
   }
@@ -124,7 +127,6 @@ export async function createOrUpdateProduct(
       let product;
 
       if (isEditSession && id) {
-        // ✅ Update existing product
         product = await tx.product.update({
           where: { id },
           data: {
@@ -144,12 +146,10 @@ export async function createOrUpdateProduct(
           },
         });
 
-        // ✅ Remove old attributes
         await tx.productAttribute.deleteMany({
           where: { productId: id },
         });
       } else {
-        // ✅ Create new product
         product = await tx.product.create({
           data: {
             name,
@@ -169,7 +169,6 @@ export async function createOrUpdateProduct(
         });
       }
 
-      // ✅ Insert new attribute values
       if (attributes && typeof attributes === "object") {
         const attributeEntries = Object.entries(attributes).map(
           ([attributeId, value]) => ({
@@ -202,6 +201,7 @@ export async function createOrUpdateProduct(
   }
 }
 
+// Other read functions remain unchanged (no upload)
 export async function getProductForEdit(productId: string) {
   await requireAdminEntryAction();
   const product = await prisma.product.findUnique({
@@ -218,7 +218,6 @@ export async function getProductForEdit(productId: string) {
 
   if (!product) throw new Error("المنتج غير موجود");
 
-  // Build attributes object for RHF defaultValues
   const attributes: Record<string, string> = {};
 
   for (const attrOption of product.attributes) {
@@ -241,7 +240,6 @@ export async function getProductForEdit(productId: string) {
     subcategoryId: product.subcategoryId,
     images: product.images,
     attributes,
-    // in the format { [attributeId]: selectedValue }
   };
 }
 
@@ -292,7 +290,6 @@ export async function getProductsBySubcategory(
         images: true,
         isTodayOffer: true,
       },
-
       take: RES_PER_PAGE,
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * RES_PER_PAGE,

@@ -4,10 +4,10 @@ import { prisma } from "@/db/prisma";
 import { revalidatePath } from "next/cache";
 import getSlug from "speakingurl";
 import { Filter, FilterOption } from "@/types";
-import { uploadImageToImgBB } from "@/lib/imgBB";
 import { requireAdminEntryAction } from "@/lib/auth-guard";
+import { uploadFile } from "@/lib/fileUpload";
 
-// add option to a specific attribute ( filter )
+// Add option to a specific attribute (filter)
 export async function addOptionToAttribute({
   attributeId,
   displayName,
@@ -34,7 +34,7 @@ export async function addOptionToAttribute({
   }
 }
 
-//when user select category this function called to get the attributes and filters to this category
+// When user selects category, get attributes and filters for this category
 export async function getAttributesByCategoryId(categoryId: string) {
   await requireAdminEntryAction();
   const attributes = await prisma.attribute.findMany({
@@ -60,7 +60,6 @@ export async function getAttributesByCategoryId(categoryId: string) {
   return JSON.parse(JSON.stringify(final));
 }
 
-///////////////////////
 interface CreateSubCategoryPayload {
   name: string;
   slug: string;
@@ -70,39 +69,27 @@ interface CreateSubCategoryPayload {
   id?: string;
 }
 
-// filters: {
-//     "00a9072d-45dd-4171-a2f9-c18febba37b5": [
-//       "630cffb9-ddab-4d25-886a-1f99ded09e8f",
-//       "30629444-c5e0-44a2-9506-fb21979334f3",
-//       "cf30a521-dacf-48f5-bcd0-a35ffb36cab1",
-//     ],
-//     "a73abbab-33e3-49bf-a4b5-3f0003bf5276": [
-//       "3a3d950f-227a-4aed-983e-e417d568b740",
-//       "37e6c200-06d9-4971-8105-49485f15940e",
-//     ],
-//   },
-
 export async function createOrUpdateSubCategory(
   payload: CreateSubCategoryPayload,
   isEditSession = false
 ) {
   try {
     await requireAdminEntryAction();
-    let image: string;
+    let image: string | undefined = undefined;
 
     if (typeof payload.image === "string") {
-      // If the image is a URL or existing string
       image = payload.image;
-    } else {
-      // If the image is a File
-      image = await uploadImageToImgBB(payload.image!);
+    } else if (payload.image instanceof File) {
+      const res = await uploadFile(payload.image, "subcategories");
+      if (!res.success) throw new Error(res.message ?? "Image upload failed");
+      image = res.urls[0];
     }
 
     const result = await prisma.$transaction(async (tx) => {
       let subcategory;
 
       if (isEditSession && payload.id) {
-        //  UPDATE
+        // UPDATE
         subcategory = await tx.subCategory.update({
           where: { id: payload.id },
           data: {
@@ -113,12 +100,12 @@ export async function createOrUpdateSubCategory(
           },
         });
 
-        // ❗ Remove old filter option relations
+        // Remove old filter option relations
         await tx.subCategoryAttributeOption.deleteMany({
           where: { subcategoryId: payload.id },
         });
       } else {
-        //  CREATE
+        // CREATE
         subcategory = await tx.subCategory.create({
           data: {
             name: payload.name,
@@ -230,7 +217,6 @@ export async function getSubCategoryForEdit(id: string) {
         if (!selectedFilters[attr.id]) {
           selectedFilters[attr.id] = [];
         }
-
         selectedFilters[attr.id].push(opt.id);
       }
     }

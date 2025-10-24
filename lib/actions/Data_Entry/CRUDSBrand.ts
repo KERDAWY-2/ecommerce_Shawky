@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 import { prisma } from "@/db/prisma";
 import { requireAdminEntryAction } from "@/lib/auth-guard";
-import { uploadImageToImgBB } from "@/lib/imgBB";
+import { uploadFile } from "@/lib/fileUpload";
 import { revalidatePath } from "next/cache";
 
 interface BrandPayload {
@@ -18,37 +19,34 @@ export async function createOrUpdateBrand(
 ) {
   try {
     await requireAdminEntryAction();
+
     let logo: string;
     let banner: string;
 
-    const isString = (v: unknown): v is string => typeof v === "string";
+    // Utility type guards
+
     const isFile = (v: unknown): v is File => v instanceof File;
 
-    if (isString(payload.logo) && isString(payload.banner)) {
-      // both are strings
-      logo = payload.logo;
-      banner = payload.banner;
-    } else if (isFile(payload.logo) && isFile(payload.banner)) {
-      // both are files
-      const [logoUrl, bannerUrl] = await Promise.all([
-        uploadImageToImgBB(payload.logo),
-        uploadImageToImgBB(payload.banner),
-      ]);
-      logo = logoUrl;
-      banner = bannerUrl;
+    // Handle logo
+    if (isFile(payload.logo)) {
+      const logoRes = await uploadFile(payload.logo, "brands");
+      if (!logoRes.success)
+        throw new Error(logoRes.message ?? "Logo upload failed");
+      logo = logoRes.urls[0];
     } else {
-      if (isFile(payload.logo)) {
-        logo = await uploadImageToImgBB(payload.logo);
-      } else {
-        logo = payload.logo;
-      }
-
-      if (isFile(payload.banner)) {
-        banner = await uploadImageToImgBB(payload.banner);
-      } else {
-        banner = payload.banner;
-      }
+      logo = payload.logo;
     }
+
+    // Handle banner
+    if (isFile(payload.banner)) {
+      const bannerRes = await uploadFile(payload.banner, "brands");
+      if (!bannerRes.success)
+        throw new Error(bannerRes.message ?? "Banner upload failed");
+      banner = bannerRes.urls[0];
+    } else {
+      banner = payload.banner;
+    }
+
     if (isEditSession) {
       await prisma.brand.update({
         where: { id: payload.id },
@@ -78,10 +76,10 @@ export async function createOrUpdateBrand(
         ? "✅ تم تحديث العلامه التجاريه بنجاح."
         : "✅ تم إنشاء العلامه التجاريه بنجاح.",
     };
-  } catch {
+  } catch (error: any) {
     return {
       success: false,
-      message: "❌ حدث خطأ أثناء معالجة العلامه التجاريه.",
+      message: error?.message ?? "❌ حدث خطأ أثناء معالجة العلامه التجاريه.",
     };
   }
 }

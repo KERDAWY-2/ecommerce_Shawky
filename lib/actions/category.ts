@@ -44,8 +44,6 @@ export async function getSubcategoriesByCategorySlug(slug: string) {
 }
 
 export async function getSubCategoryMetadata(slug: string) {
-  console.log("sub");
-
   const subCategory = await prisma.subCategory.findUnique({
     where: { slug },
     select: {

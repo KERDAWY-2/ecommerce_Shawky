@@ -27,7 +27,7 @@ export default function RootLayout({
       <body className={`${cairo.className} antialiased bg-gray-50`}>
         <QueryProvider>
           {children}
-          {/* <ReactQueryDevtools initialIsOpen={false} /> */}
+          <ReactQueryDevtools initialIsOpen={false} />
           <Toaster />
         </QueryProvider>
       </body>
