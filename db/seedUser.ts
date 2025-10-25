@@ -1,0 +1,36 @@
+import { PrismaClient } from "@prisma/client";
+import { hashSync } from "bcrypt-ts-edge";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const phoneNumber = "01126250155";
+  const plainPassword = "Mariam@1234";
+
+  // Hash the password before inserting
+  const hashedPassword = hashSync(plainPassword, 10);
+
+  // Upsert ensures no duplication if you re-run the seed
+  const admin = await prisma.user.upsert({
+    where: { phoneNumber },
+    update: {},
+    create: {
+      name: "Admin User",
+      phoneNumber,
+      password: hashedPassword,
+      role: "ADMIN",
+    },
+  });
+
+  console.log("✅ Admin user created or already exists:");
+  console.log(admin);
+}
+
+main()
+  .catch((e) => {
+    console.error("❌ Error seeding admin:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

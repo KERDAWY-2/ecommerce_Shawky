@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
-    "seed": "npx tsx ./db/seed"
+    "seed": "npx tsx ./db/seed",
+    "seedUser": "npx tsx ./db/seedUser"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.9.1",

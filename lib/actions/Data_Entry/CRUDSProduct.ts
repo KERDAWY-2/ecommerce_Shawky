@@ -204,6 +204,7 @@ export async function createOrUpdateProduct(
 // Other read functions remain unchanged (no upload)
 export async function getProductForEdit(productId: string) {
   await requireAdminEntryAction();
+
   const product = await prisma.product.findUnique({
     where: { id: productId },
     include: {
@@ -219,10 +220,16 @@ export async function getProductForEdit(productId: string) {
   if (!product) throw new Error("المنتج غير موجود");
 
   const attributes: Record<string, string> = {};
-
   for (const attrOption of product.attributes) {
     attributes[attrOption.attributeId] = attrOption.value;
   }
+
+  // ✅ Type narrowing for images
+  const images =
+    Array.isArray(product.images) &&
+    product.images.every((img) => typeof img === "string")
+      ? (product.images as string[])
+      : [];
 
   return {
     id: product.id,
@@ -238,7 +245,7 @@ export async function getProductForEdit(productId: string) {
     isTodayOffer: product.isTodayOffer,
     brandId: product.brandId || undefined,
     subcategoryId: product.subcategoryId,
-    images: product.images,
+    images,
     attributes,
   };
 }
