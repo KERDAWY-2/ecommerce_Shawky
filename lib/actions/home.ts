@@ -19,15 +19,17 @@ export async function getTodayOffersHome() {
   return JSON.parse(JSON.stringify(products));
 }
 
-export async function getDummySubCategories() {
-  const cats = await prisma.subCategory.findMany({
+export async function getHomeSubCats(slug: string) {
+  const subcategories = await prisma.subCategory.findMany({
     take: 6,
+    where: {
+      category: { slug },
+    },
     orderBy: { createdAt: "desc" },
   });
 
-  return JSON.parse(JSON.stringify(cats));
+  return JSON.parse(JSON.stringify(subcategories));
 }
-
 export async function getNavCategories() {
   return await prisma.category.findMany({
     select: {

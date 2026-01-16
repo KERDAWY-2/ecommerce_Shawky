@@ -113,7 +113,7 @@ export function subCategoryReducer(state: State, action: Action): State {
 interface ContextType {
   state: State;
   dispatch: Dispatch<Action>;
-  fetchAttributes: () => void;
+  fetchAttributes: (id: string) => void;
 }
 
 // --- Initial State ---
@@ -149,25 +149,21 @@ export function SubCategoryFormProvider({
     createInitialState(initialCategories, initialEditData)
   );
 
-  const fetchAttributes = useCallback(async () => {
-    if (!state.categoryId) return;
+  const fetchAttributes = useCallback(async (catId: string) => {
+    if (!catId) return;
 
     try {
       dispatch({ type: "SET_LOADING", payload: true });
-
       dispatch({ type: "SET_ERROR", payload: null });
 
-      const attrs = await getAttributesByCategoryId(state.categoryId);
-
+      const attrs = await getAttributesByCategoryId(catId);
       dispatch({ type: "SET_ATTRIBUTES", payload: attrs });
     } catch (error) {
-      //
       const errorMessage =
         error instanceof Error ? error.message : "Failed to fetch attributes";
-      //
       dispatch({ type: "SET_ERROR", payload: errorMessage });
     }
-  }, [state.categoryId]);
+  }, []);
 
   return (
     <SubCategoryFormContext.Provider

@@ -13,6 +13,8 @@ export default async function CategoryPage(props: {
     slug
   )) as SubCategory[];
 
+  console.log(subcategories);
+
   return (
     <div className="p-8">
       <h2 className="h2-bold mb-5">الكتالوج</h2>

@@ -7,7 +7,7 @@ import { useSubCategoryFormContext } from "./SubcategoryContext";
 export function FiltersSubCategoryForm() {
   const { state, dispatch } = useSubCategoryFormContext();
   const { attributes, filters } = state;
-
+  console.log(attributes);
   const toggleOption = (attrId: string, optionId: string) => {
     dispatch({
       type: "UPDATE_FILTERS",

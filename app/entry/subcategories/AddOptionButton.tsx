@@ -10,7 +10,8 @@ import { addOptionToAttribute } from "@/lib/actions/Data_Entry/CRUDSSubcategory"
 
 export function AddOptionButton({ attributeId }: { attributeId: string }) {
   const [isPending, startTransition] = useTransition();
-  const { fetchAttributes } = useSubCategoryFormContext();
+  const { state, fetchAttributes } = useSubCategoryFormContext();
+  const { categoryId } = state;
 
   const { toast } = useToast();
 
@@ -24,7 +25,7 @@ export function AddOptionButton({ attributeId }: { attributeId: string }) {
 
       if (res.success) {
         toast({ description: "تم إضافة الخيار" });
-        fetchAttributes();
+        await fetchAttributes(categoryId);
       } else {
         toast({
           variant: "destructive",

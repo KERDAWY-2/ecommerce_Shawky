@@ -119,20 +119,16 @@ export default function YellowThemedFooter() {
               الأكثر طلباً
             </h3>
             <ul className="space-y-3">
-              <CategoryLink href="/category/building-materials">
+              <CategoryLink href="/category/mwad-albnaa">
                 مواد البناء
               </CategoryLink>
-              <CategoryLink href="/category/mixers">الخلاطات</CategoryLink>
-              <CategoryLink href="/category/sanitaryware">
-                الأدوات الصحية
-              </CategoryLink>
-              <CategoryLink href="/category/electrical-supplies">
+              <CategoryLink href="/category/khlatat">الخلاطات</CategoryLink>
+              <CategoryLink href="/category/shy">الأدوات الصحية</CategoryLink>
+              <CategoryLink href="/category/mstlzmat-khrbaa">
                 مستلزمات الكهرباء
               </CategoryLink>
-              <CategoryLink href="/category/tools">
-                الأدوات والمعدات
-              </CategoryLink>
-              <CategoryLink href="/category/paints">
+
+              <CategoryLink href="/category/dhanat">
                 الدهانات والطلاء
               </CategoryLink>
             </ul>

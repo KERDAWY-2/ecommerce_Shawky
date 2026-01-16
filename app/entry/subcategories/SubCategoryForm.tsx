@@ -56,7 +56,8 @@ export default function SubCategoryForm() {
   const onCategoryChange = (id: string) => {
     form.setValue("categoryId", id);
     dispatch({ type: "SET_CATEGORY_ID", payload: id });
-    fetchAttributes();
+    dispatch({ type: "RESET_FILTERS" });
+    fetchAttributes(id); // pass the fresh id instead of relying on stale state
   };
 
   // Auto slug

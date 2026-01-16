@@ -58,7 +58,7 @@ export default async function SubcategoriesPage(props: {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/subcategories/create">
+      <Link href="/entry/subcategories/create">
         <Button size="lg" variant="default">
           انشاء فئة فرعية
         </Button>

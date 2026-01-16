@@ -7,7 +7,7 @@ import { Button } from "../../button";
 import { ProductCardsSkeleton } from "../Skeletons/ProductCardsSkeleton";
 import {
   getDummyProducts,
-  getDummySubCategories,
+  getHomeSubCats,
   getTodayOffersHome,
 } from "@/lib/actions/home";
 import CompleteSection from "../Home_Components/CompleteProductSection";
@@ -120,9 +120,9 @@ const sections: Section[] = [
     type: "subcategory-rail",
     title: "الخلاطات",
     renderType: "carousel",
-    fetchFunction: getDummySubCategories,
-    redirectTo: "/subcategory/mixers",
-    slug: "mixers",
+    fetchFunction: () => getHomeSubCats("khlatat"),
+    redirectTo: "/category/khlatat",
+    slug: "khlatat",
   },
 
   // Then a banner
@@ -225,10 +225,10 @@ const sections: Section[] = [
     id: "sanitary-subcats",
     type: "subcategory-rail",
     title: "منتجات الصحي",
-    renderType: "carousel",
-    fetchFunction: getDummySubCategories,
-    redirectTo: "/subcategory/sanitary",
-    slug: "sanitary",
+    renderType: "cards",
+    fetchFunction: () => getHomeSubCats("shy"),
+    redirectTo: "/categorWy/shy",
+    slug: "shy",
   },
   {
     id: "banner-sanitary",
@@ -251,10 +251,10 @@ const sections: Section[] = [
     id: "home-appliances-subcats",
     type: "subcategory-rail",
     title: "الأجهزة المنزلية",
-    renderType: "carousel",
-    fetchFunction: getDummySubCategories,
-    redirectTo: "/subcategory/home-appliances",
-    slug: "home-appliances",
+    renderType: "cards",
+    fetchFunction: () => getHomeSubCats("alajhzh-almnzlyh"),
+    redirectTo: "/category/alajhzh-almnzlyh",
+    slug: "alajhzh-almnzlyh",
   },
   {
     id: "banner-kitchen",
@@ -277,9 +277,9 @@ const sections: Section[] = [
     id: "electrical-supplies-subcats",
     type: "subcategory-rail",
     title: "مستلزمات كهرباء",
-    renderType: "carousel",
-    fetchFunction: getDummySubCategories,
-    redirectTo: "/subcategory/electrical-supplies",
+    renderType: "cards",
+    fetchFunction: () => getHomeSubCats("mstlzmat-khrbaa"),
+    redirectTo: "/category/mstlzmat-khrbaa",
     slug: "electrical-supplies",
   },
   // {

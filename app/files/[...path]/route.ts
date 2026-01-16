@@ -1,38 +1,42 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // app/files/[...path]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createReadStream, existsSync } from "node:fs";
 import { stat } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
+import { Readable } from "node:stream";
 import mime from "mime";
+
+export const runtime = "nodejs";
 
 const ROOT = join(process.cwd(), "storage", "uploads");
 
 export async function GET(
   _req: NextRequest,
-  ctx: { params: Promise<{ path: string[] }> } // params is a Promise in Next 15
+  ctx: { params: Promise<{ path: string[] }> }
 ) {
   const { path } = await ctx.params;
 
-  // Sanitize each segment to prevent path traversal
-  const safeParts = path.map((p) => p.replace(/[^A-Za-z0-9._-]/g, "_"));
-  const filePath = join(ROOT, ...safeParts);
+  const joined = join(ROOT, ...path);
+  const resolved = resolve(joined);
 
-  if (!existsSync(filePath)) {
+  // block path traversal without renaming
+  if (!resolved.startsWith(resolve(ROOT) + sep)) {
+    return new NextResponse("Bad Request", { status: 400 });
+  }
+
+  if (!existsSync(resolved)) {
     return new NextResponse("Not Found", { status: 404 });
   }
 
-  const st = await stat(filePath);
-  const stream = createReadStream(filePath);
-  const contentType = mime.getType(filePath) || "application/octet-stream";
+  const st = await stat(resolved);
+  const nodeStream = createReadStream(resolved);
+  const webStream = Readable.toWeb(nodeStream) as ReadableStream;
 
-  return new NextResponse(stream as any, {
-    status: 200,
+  return new NextResponse(webStream, {
     headers: {
-      "content-type": contentType,
-      "content-length": String(st.size),
-      "content-disposition": `inline; filename="${safeParts.at(-1)}"`,
-      "Cache-Control": "public, max-age=31536000", // Cache images up to 1 year
+      "Content-Type": mime.getType(resolved) || "application/octet-stream",
+      "Content-Length": String(st.size),
+      "Cache-Control": "public, max-age=31536000",
     },
   });
 }

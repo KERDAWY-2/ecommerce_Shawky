@@ -23,9 +23,13 @@ const categoriesData: Category[] = [
     backgroundImage:
       "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&h=600&fit=crop",
     subcategories: [
-      { name: "اسمنت", href: "/building-materials/cement" },
-      { name: "منتجات الطوب", href: "/building-materials/blocks-products" },
-      { name: "أسلاك وكابلات", href: "/electric-supplies/wires-cables" },
+      {
+        name: "مواد البناء",
+        href: "/category/mwad-albnaa",
+      },
+      { name: "مستلزمات التأسيس", href: "/category/mstlzmat-altasys" },
+
+      { name: "منتجات الطوب", href: "/subcategory/mntjat-altwb" },
     ],
   },
   {
@@ -34,11 +38,10 @@ const categoriesData: Category[] = [
     backgroundImage:
       "https://plus.unsplash.com/premium_photo-1684348962314-64fa628992f0?q=80&w=1170&auto=format&fit=crop",
     subcategories: [
-      { name: "خلاطات", href: "/mixers" },
-      { name: "صحي", href: "/sanitary" },
-      { name: "مستلزمات كهرباء", href: "/electric-supplies" },
-      { name: "دهانات", href: "/paints" },
-      { name: "أرضيات HDF", href: "/walls-floors/wood-flooring" },
+      { name: "خلاطات", href: "/category/khlatat" },
+      { name: "صحي", href: "/category/shy" },
+      { name: "مستلزمات كهرباء", href: "/category/mstlzmat-khrbaa" },
+      { name: "دهانات", href: "/category/dhanat" },
     ],
   },
   {
@@ -47,9 +50,11 @@ const categoriesData: Category[] = [
     backgroundImage:
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop",
     subcategories: [
-      { name: "أبواب", href: "/decor/doors" },
-      { name: "نجف", href: "/lighting/chandeliers" },
-      { name: "تجاليد خشبية", href: "/decor/wooden-cladding" },
+      { name: "ديكور", href: "/category/dykwr" },
+      {
+        name: "اكسسوارات الابواب والمطابخ",
+        href: "/category/aksswarat-alabwab-walmtabkh",
+      },
     ],
   },
 ];

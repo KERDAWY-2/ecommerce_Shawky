@@ -11,7 +11,7 @@ async function main() {
     prisma.user.create({
       data: {
         name: "أحمد محمد",
-        phoneNumber: "01123232322",
+        phoneNumber: "01126250155",
         password:
           "$2b$10$8K1p/a0dclxMKf2zZvd3.uN5QhOF5/KJzZrK7zNgXbNhQJrF0WEfW", // 123456
         role: "ADMIN",
