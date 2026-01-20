@@ -77,6 +77,8 @@ model Product {
 
   subcategory   SubCategory   @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
   brand         Brand?        @relation(fields: [brandId], references: [id], onDelete: SetNull)
+
+  @@index([subcategoryId])
   attributes    ProductAttribute[]
   orderItems    OrderItem[]
 }
@@ -142,6 +144,12 @@ model ProductAttribute {
   attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
 
   @@unique([productId, attributeId])
+
+  // ✅ Index for filtering by attribute + value
+  @@index([attributeId, value])
+
+  // ✅ Index for joining by productId
+  @@index([productId])
 }
 
 //////////////////////////////////////////////////////

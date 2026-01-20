@@ -50,10 +50,15 @@ const categoriesData: Category[] = [
     backgroundImage:
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop",
     subcategories: [
-      { name: "ديكور", href: "/category/dykwr" },
+      { name: "ابواب", href: "/subcategory/abwab" },
+
       {
-        name: "اكسسوارات الابواب والمطابخ",
-        href: "/category/aksswarat-alabwab-walmtabkh",
+        name: "اكسسوارات الابواب ",
+        href: "/subcategory/aksswarat-alabwab",
+      },
+      {
+        name: "اكسسوارات الموبيليا ",
+        href: "/subcategory/aksswarat-almwbylya",
       },
     ],
   },
@@ -176,7 +181,7 @@ const CategoryItem: React.FC<CategoryItemProps> = React.memo(
         />
       </div>
     );
-  }
+  },
 );
 
 CategoryItem.displayName = "CategoryItem";

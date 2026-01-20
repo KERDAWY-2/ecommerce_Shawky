@@ -182,6 +182,7 @@ export async function generateDerivedFilters(
  *   ]
  * }
  */
+
 export function generateGroupedFilters(
   filterableOptions: {
     option: {

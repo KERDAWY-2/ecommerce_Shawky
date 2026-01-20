@@ -34,3 +34,23 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+//   import { PrismaClient } from "@prisma/client";
+
+// const prisma = new PrismaClient();
+
+// async function showIndexes() {
+//   // ProductAttribute indexes
+//   const productAttributeIndexes = await prisma.$queryRaw`
+//     SHOW INDEX FROM ProductAttribute
+//   `;
+//   console.log("ProductAttribute indexes:", productAttributeIndexes);
+
+//   // Product indexes
+//   const productIndexes = await prisma.$queryRaw`
+//     SHOW INDEX FROM Product
+//   `;
+//   console.log("Product indexes:", productIndexes);
+// }
+
+// showIndexes().finally(() => prisma.$disconnect());

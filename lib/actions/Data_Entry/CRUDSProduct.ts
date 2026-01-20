@@ -88,7 +88,7 @@ export async function getAttributesBySubCategoryId(subcategoryId: string) {
 // Main product create/update function using new image upload logic
 export async function createOrUpdateProduct(
   formData: ProductFormType,
-  isEditSession = false
+  isEditSession = false,
 ) {
   await requireAdminEntryAction();
   const {
@@ -175,7 +175,7 @@ export async function createOrUpdateProduct(
             productId: product.id,
             attributeId,
             value: value.toString(),
-          })
+          }),
         );
 
         await tx.productAttribute.createMany({
@@ -193,7 +193,8 @@ export async function createOrUpdateProduct(
         : "✅ تم إنشاء المنتج بنجاح",
       productId: result.id,
     };
-  } catch {
+  } catch (err) {
+    console.log(err);
     return {
       success: false,
       message: "❌ حدث خطأ أثناء معالجة المنتج",
@@ -274,7 +275,7 @@ export async function getCategoryEditBySubcategoryId(id: string) {
 
 export async function getProductsBySubcategory(
   page: number,
-  subcategoryId?: string
+  subcategoryId?: string,
 ) {
   await requireAdminEntryAction();
   let where = {};

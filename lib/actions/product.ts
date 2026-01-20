@@ -63,7 +63,7 @@ export async function enrichProductAttributes(
       id: string;
       name: string;
     };
-  }>
+  }>,
 ) {
   const enrichedAttributes = await Promise.all(
     attributes.map(async (attr) => {
@@ -81,7 +81,7 @@ export async function enrichProductAttributes(
         name: attr.attribute.name,
         displayName: option?.displayName || attr.value,
       };
-    })
+    }),
   );
 
   return enrichedAttributes;
@@ -121,31 +121,67 @@ export async function getTodayOffers(page: number) {
   };
 }
 
+// export async function getSearchedProductSuggestions(
+//   query: string,
+//   limit: number = 5
+// ) {
+//   const searchTerm = query.trim().replace(/أ|إ|آ/g, "ا");
+//   if (searchTerm.length < 3) return [];
+
+//   // Create simple variations to ensure we always get results
+//   const term1 = searchTerm;
+//   const term2 = searchTerm.slice(1);
+//   const term3 = searchTerm.slice(0, -1);
+//   const term4 = searchTerm.slice(0, 3);
+//   const term5 = searchTerm.slice(-3);
+
+//   const results = await prisma.$queryRaw`
+//     SELECT id, name, slug, "shortDesc", images, price
+//     FROM "Product"
+//     WHERE name LIKE '%' || ${term1} || '%'
+//        OR name LIKE '%' || ${term2} || '%'
+//        OR name LIKE '%' || ${term3} || '%'
+//        OR name LIKE '%' || ${term4} || '%'
+//        OR name LIKE '%' || ${term5} || '%'
+//     ORDER BY LENGTH(name)
+//     LIMIT ${limit}
+//   `;
+
+//   return JSON.parse(JSON.stringify(results));
+// }
+
 export async function getSearchedProductSuggestions(
   query: string,
-  limit: number = 5
+  limit: number = 5,
 ) {
   const searchTerm = query.trim().replace(/أ|إ|آ/g, "ا");
   if (searchTerm.length < 3) return [];
 
-  // Create simple variations to ensure we always get results
   const term1 = searchTerm;
   const term2 = searchTerm.slice(1);
   const term3 = searchTerm.slice(0, -1);
-  const term4 = searchTerm.slice(0, 3);
-  const term5 = searchTerm.slice(-3);
 
-  const results = await prisma.$queryRaw`
-    SELECT id, name, slug, "shortDesc", images, price
-    FROM "Product"
-    WHERE name LIKE '%' || ${term1} || '%'
-       OR name LIKE '%' || ${term2} || '%'
-       OR name LIKE '%' || ${term3} || '%'
-       OR name LIKE '%' || ${term4} || '%'
-       OR name LIKE '%' || ${term5} || '%'
-    ORDER BY LENGTH(name)
-    LIMIT ${limit}
-  `;
+  const results = await prisma.product.findMany({
+    where: {
+      OR: [
+        { name: { contains: term1 } },
+        { name: { contains: term2 } },
+        { name: { contains: term3 } },
+      ],
+    },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      shortDesc: true,
+      images: true,
+      price: true,
+    },
+    orderBy: {
+      name: "asc",
+    },
+    take: limit,
+  });
 
-  return JSON.parse(JSON.stringify(results));
+  return JSON.parse(JSON.stringify(results)); // Prisma automatically parses JSON fields
 }

@@ -19,9 +19,53 @@ export async function getTodayOffersHome() {
   return JSON.parse(JSON.stringify(products));
 }
 
-export async function getHomeSubCats(slug: string) {
+export async function getHomeBrandProducts(brandSlug: string, limit = 6) {
+  const products = await prisma.product.findMany({
+    where: { brand: { slug: brandSlug } },
+    take: limit,
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      price: true,
+      discount: true,
+      salePrice: true,
+      description: true,
+      shortDesc: true,
+      sku: true,
+      images: true,
+    },
+  });
+  return JSON.parse(JSON.stringify(products));
+}
+
+export async function getHomeSubCategoryProducts(
+  subCatSlug: string,
+  limit = 6,
+) {
+  const products = await prisma.product.findMany({
+    where: { subcategory: { slug: subCatSlug } },
+    take: limit,
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      price: true,
+      discount: true,
+      salePrice: true,
+      description: true,
+      shortDesc: true,
+      sku: true,
+      images: true,
+    },
+  });
+  return JSON.parse(JSON.stringify(products));
+}
+export async function getHomeSubCats(slug: string, limit = 6) {
   const subcategories = await prisma.subCategory.findMany({
-    take: 6,
+    take: limit,
     where: {
       category: { slug },
     },
