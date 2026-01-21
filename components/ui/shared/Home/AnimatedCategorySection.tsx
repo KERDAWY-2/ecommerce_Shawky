@@ -41,7 +41,6 @@ const categoriesData: Category[] = [
       { name: "خلاطات", href: "/category/khlatat" },
       { name: "صحي", href: "/category/shy" },
       { name: "مستلزمات كهرباء", href: "/category/mstlzmat-khrbaa" },
-      { name: "دهانات", href: "/category/dhanat" },
     ],
   },
   {

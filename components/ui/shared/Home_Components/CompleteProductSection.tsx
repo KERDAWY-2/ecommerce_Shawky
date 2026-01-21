@@ -20,6 +20,7 @@ interface CompleteSectionProps<T> {
   titleClassName?: string;
   footer?: ReactNode;
   showTitle?: boolean;
+  queryKey: string;
 }
 
 export default function CompleteSection<T>({
@@ -34,6 +35,7 @@ export default function CompleteSection<T>({
   footer = <Button className="w-20 mr-auto">المزيد</Button>,
   showTitle = true,
   slug,
+  queryKey,
 }: CompleteSectionProps<T>) {
   return (
     <section className={className}>
@@ -47,7 +49,7 @@ export default function CompleteSection<T>({
             fetchFunction={fetchFunction}
             renderType={renderType}
             contentType={contentType}
-            queryKey={`section-${title || "unknown"}`}
+            queryKey={queryKey || `section-${title || "unknown"}`}
             slug={slug}
           />
         </Suspense>
