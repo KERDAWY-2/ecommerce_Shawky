@@ -85,6 +85,7 @@ export default function MobileNavigation({
               ) : (
                 <CategoriesMobileNavAccordion
                   categories={categories as Category[]}
+                  setIsMenuOpen={setIsOpen}
                 />
               )}
             </div>

@@ -68,7 +68,7 @@ const DailyDealsCountdown = () => {
   // Memoized loading content
   const loadingContent = useMemo(
     () => (
-      <section className="my-20">
+      <section className="">
         <div className="relative overflow-hidden">
           <TapeContainer>
             <div className="max-w-6xl mx-auto text-center">
@@ -83,7 +83,7 @@ const DailyDealsCountdown = () => {
         </div>
       </section>
     ),
-    []
+    [],
   );
 
   // Memoized timer display values to prevent unnecessary re-renders of child components
@@ -135,7 +135,7 @@ const TapeContainer = ({ children }: { children: React.ReactNode }) => {
         {children}
       </div>
     ),
-    [children]
+    [children],
   );
 };
 
@@ -154,7 +154,7 @@ const TapeHoles = ({ side }: { side: "left" | "right" }) => {
         ))}
       </div>
     ),
-    [side]
+    [side],
   );
 };
 
@@ -173,7 +173,7 @@ const HeaderSection = () => {
         </p>
       </div>
     ),
-    []
+    [],
   );
 };
 
@@ -193,7 +193,7 @@ const TimerSection = ({
         <TimerUnit value={values.seconds} label="ثانية" />
       </div>
     ),
-    [values.hours, values.minutes, values.seconds]
+    [values.hours, values.minutes, values.seconds],
   );
 };
 
@@ -213,7 +213,7 @@ const ActionSection = () => {
         </Button>
       </div>
     ),
-    []
+    [],
   );
 };
 
@@ -222,7 +222,7 @@ const TimerUnit = memo(({ value, label }: { value: number; label: string }) => {
   // Memoize the formatted value to prevent string operations on every render
   const formattedValue = useMemo(
     () => value.toString().padStart(2, "0"),
-    [value]
+    [value],
   );
 
   return (
@@ -256,7 +256,7 @@ const TapeOverlay = () => {
     () => (
       <div className="absolute inset-0 bg-gradient-to-r from-gray-900 via-transparent to-gray-900 opacity-50 pointer-events-none"></div>
     ),
-    []
+    [],
   );
 };
 
@@ -266,7 +266,7 @@ const TapeShadow = () => {
     () => (
       <div className="absolute -bottom-2 left-4 right-4 h-4 bg-black opacity-20 blur-sm rounded-lg"></div>
     ),
-    []
+    [],
   );
 };
 

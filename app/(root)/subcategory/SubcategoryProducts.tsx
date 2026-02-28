@@ -28,7 +28,7 @@ export function SubCategoryProducts() {
   }
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 p-3">
       <SortBy />
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">

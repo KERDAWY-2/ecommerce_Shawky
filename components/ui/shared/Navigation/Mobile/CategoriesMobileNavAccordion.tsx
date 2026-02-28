@@ -17,10 +17,12 @@ function CategoryAccordionItem({
   category,
   isExpanded,
   onExpand,
+  setIsMenuOpen,
 }: {
   category: Category;
   isExpanded: boolean;
   onExpand: (categoryId: string) => void;
+  setIsMenuOpen: (open: boolean) => void;
 }) {
   const { data: subcategories = [], isLoading: loadingSubcategories } =
     useNavSubcategories(category.id, isExpanded);
@@ -57,6 +59,7 @@ function CategoryAccordionItem({
                     key={subcategory.id}
                     href={`/subcategory/${subcategory.slug}`}
                     className="block px-6 py-2 text-sm text-gray-700 hover:bg-white hover:text-primary transition-colors border-b border-gray-100 last:border-b-0"
+                    onClick={() => setIsMenuOpen(false)}
                   >
                     {subcategory.name}
                   </Link>
@@ -76,8 +79,10 @@ function CategoryAccordionItem({
 
 export default function CategoriesMobileNavAccordion({
   categories,
+  setIsMenuOpen,
 }: {
   categories: Category[];
+  setIsMenuOpen: (open: boolean) => void;
 }) {
   const [expandedCategories, setExpandedCategories] = useState<
     Record<string, boolean>
@@ -101,6 +106,7 @@ export default function CategoriesMobileNavAccordion({
             category={category}
             isExpanded={expandedCategories[category.id] || false}
             onExpand={handleCategoryExpand}
+            setIsMenuOpen={setIsMenuOpen}
           />
         ))}
       </Accordion>

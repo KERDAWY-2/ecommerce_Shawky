@@ -185,3 +185,63 @@ export async function getSearchedProductSuggestions(
 
   return JSON.parse(JSON.stringify(results)); // Prisma automatically parses JSON fields
 }
+
+export async function searchProducts(
+  query: string,
+  page: number = 1,
+  limit: number = RES_PER_PAGE,
+) {
+  // Length cap — prevent absurdly long queries
+  const raw = query.trim().slice(0, 100);
+
+  // Strip any HTML tags in case someone bypasses the frontend
+  const sanitized = raw.replace(/<[^>]*>/g, "");
+
+  const searchTerm = sanitized.replace(/أ|إ|آ/g, "ا");
+
+  if (searchTerm.length < 2) return { results: [], totalCount: 0 };
+
+  const term1 = searchTerm;
+  const term2 = searchTerm.slice(1);
+  const term3 = searchTerm.slice(0, -1);
+
+  const where = {
+    OR: [
+      { name: { contains: term1 } },
+      { name: { contains: term2 } },
+      { name: { contains: term3 } },
+      { shortDesc: { contains: term1 } },
+    ],
+  };
+
+  const [results, totalCount] = await prisma.$transaction([
+    prisma.product.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        price: true,
+        discount: true,
+        salePrice: true,
+        description: true,
+        shortDesc: true,
+        sku: true,
+        images: true,
+        stock: true,
+        isTodayOffer: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return {
+    results: JSON.parse(JSON.stringify(results)),
+    totalCount,
+  };
+}

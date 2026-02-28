@@ -27,7 +27,7 @@ export function SubCategoryMetadata() {
   return (
     <>
       <h2 className="h2-bold my-4">{subCategoryMetadata.name}</h2>
-      <aside className=" md:sticky top-36 self-start space-y-4  p-3 rounded-[0.2rem] bg-white">
+      <aside className=" md:sticky top-36 self-start space-y-4  p-5 rounded-[0.2rem] bg-white">
         <h2 className=" text-xl">تصفية</h2>
         <Accordion type="multiple" className="w-full">
           {subCategoryMetadata.filters?.map((filter: Filter) => (

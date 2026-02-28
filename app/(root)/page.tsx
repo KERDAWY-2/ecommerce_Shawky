@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <>
+    <section>
       <HeroBanner />
       <MainCategoriesSection />
       <AnimatedCategoriesSection />
       <BrandsCarouselSection />
       <HomeSections />
-    </>
+    </section>
   );
 }

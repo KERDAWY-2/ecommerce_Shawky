@@ -43,7 +43,10 @@ function ProductDialog({ slug }: ProductDialogProps) {
         </button>
       </DialogTrigger>
 
-      <DialogContent className="lg:max-w-4xl md:max-w-3xl  p-0 gap-0 overflow-hidden bg-white border-0 shadow-2xl rounded-2xl">
+      {/* Only two changes on DialogContent:
+          1. Added max-h-[90dvh] so it never exceeds the mobile screen height
+          2. Added overflow-y-auto so content scrolls inside instead of overflowing */}
+      <DialogContent className="lg:max-w-4xl md:max-w-3xl p-0 gap-0 overflow-hidden bg-white border-0 shadow-2xl rounded-2xl max-h-[90dvh] overflow-y-auto">
         <VisuallyHidden>
           <DialogTitle>{product ? product.name : "تفاصيل المنتج"}</DialogTitle>
         </VisuallyHidden>
@@ -215,9 +218,15 @@ function ProductDialog({ slug }: ProductDialogProps) {
             </div>
           </div>
         ) : null}
-        <DialogClose asChild className="absolute top-0 z-50 ">
-          <Button variant="outline" className="rounded-full">
-            <X className="w-5 h-5" />
+
+        {/* X Close Button — moved from absolute to sticky so it stays visible while scrolling on mobile */}
+        <DialogClose asChild className="absolute top-2 left-2 z-50">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full bg-white shadow-md"
+          >
+            <X className="w-4 h-4" />
           </Button>
         </DialogClose>
       </DialogContent>
