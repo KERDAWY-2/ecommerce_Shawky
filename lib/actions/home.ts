@@ -11,8 +11,8 @@ export async function getDummyProducts() {
 }
 export async function getTodayOffersHome() {
   const products = await prisma.product.findMany({
-    take: 8,
-    orderBy: { createdAt: "asc" },
+    take: 6,
+    orderBy: { createdAt: "desc" },
     where: { isTodayOffer: true },
   });
 

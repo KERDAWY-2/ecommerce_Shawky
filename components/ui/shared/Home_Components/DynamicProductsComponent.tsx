@@ -30,7 +30,7 @@ function DynamicComponent<T>({
     isLoading,
     error,
   } = useQuery({
-    queryKey: [queryKey, slug, contentType],
+    queryKey: [queryKey],
     queryFn: () => fetchFunction(slug),
     staleTime: 60 * 60 * 1000, // Cache for 1 hour
   });

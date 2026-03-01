@@ -276,44 +276,7 @@ const sections: Section[] = [
     redirectTo: "/category/khlatat",
     slug: "khlatat",
   },
-  {
-    id: "khlatat-ahwadh",
-    type: "product-rail",
-    title: "خلاطات متنوعة",
-    renderType: "carousel",
-    fetchFunction: () => getHomeSubCategoryProducts("khlatat-ahwadh", 5),
-    redirectTo: "/subcategory/khlatat-ahwadh",
-    slug: "khlatat-ahwadh",
-  },
-  {
-    id: "khlatat-shawr",
-    type: "product-rail",
-    title: "",
-    renderType: "cards",
-    fetchFunction: () => getHomeSubCategoryProducts("khlatat-shawr", 5),
-    redirectTo: "/subcategory/khlatat-shawr",
-    slug: "khlatat-shawr",
-  },
-
   //5ltat
-  {
-    id: "khlatat-mtabkh",
-    type: "product-rail",
-    title: "مسلتزمات المطبخ",
-    renderType: "carousel",
-    fetchFunction: () => getHomeSubCategoryProducts("khlatat-mtabkh"),
-    redirectTo: "/subcategory/khlatat-mtabkh",
-    slug: "khlatat-mtabkh",
-  },
-  {
-    id: "ahwadh-mtabkh",
-    type: "product-rail",
-    title: "",
-    renderType: "cards",
-    fetchFunction: () => getHomeSubCategoryProducts("ahwadh-mtabkh"),
-    redirectTo: "/subcategory/ahwadh-mtabkh",
-    slug: "ahwadh-mtabkh",
-  },
 
   // // Then three images (second promo slider)
   // {
@@ -375,21 +338,11 @@ const sections: Section[] = [
     href: "/brand/shnaydr-alyktryk",
   },
   {
-    id: "schneider-electric-offers",
-    type: "product-rail",
-    title: "عروض التوفير من شنايدر",
-    renderType: "carousel",
-    fetchFunction: () =>
-      getHomeSubCategoryProducts("schneider-electric-offers"),
-    redirectTo: "/subcategory/schneider-electric-offers",
-    slug: "schneider-electric-offers",
-  },
-  {
     id: "shnider-deals",
     type: "product-rail",
-    title: "",
+    title: "عروض التوفير من شنايدر",
     renderType: "cards",
-    fetchFunction: () => getHomeBrandProducts("shnaydr-alyktryk", 8),
+    fetchFunction: () => getHomeBrandProducts("shnaydr-alyktryk"),
     redirectTo: "/brand/shnaydr-alyktryk",
     slug: "shnaydr-alyktryk",
   },
@@ -508,7 +461,6 @@ export default function HomeSections() {
                 slug={s.slug}
                 skeleton={fallback}
                 footer={buildFooter(s.redirectTo)}
-                queryKey={s.id}
               />
             </Suspense>
           );
@@ -525,7 +477,6 @@ export default function HomeSections() {
               slug={s.slug}
               skeleton={fallback}
               footer={buildFooter(s.redirectTo)}
-              queryKey={s.id}
             />
           </Suspense>
         );

@@ -127,6 +127,10 @@ export default function YellowThemedFooter() {
               <CategoryLink href="/category/mstlzmat-khrbaa">
                 مستلزمات الكهرباء
               </CategoryLink>
+
+              <CategoryLink href="/category/dhanat">
+                الدهانات والطلاء
+              </CategoryLink>
             </ul>
           </div>
 
