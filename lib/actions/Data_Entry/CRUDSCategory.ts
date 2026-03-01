@@ -4,24 +4,11 @@ import { prisma } from "@/db/prisma";
 import { requireAdminEntryAction } from "@/lib/auth-guard";
 import { uploadFile } from "@/lib/fileUpload";
 
-export async function getAllAttributes() {
-  await requireAdminEntryAction();
-  const attributes = await prisma.attribute.findMany({
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-    },
-  });
-
-  return JSON.parse(JSON.stringify(attributes));
-}
-
 export async function createCategoryWithAttributes(data: {
   name: string;
   slug: string;
   image?: File | string;
-  newAttributes?: { name: string; slug: string }[];
+  attributes?: { name: string; slug: string }[];
 }) {
   try {
     await requireAdminEntryAction();
@@ -43,7 +30,7 @@ export async function createCategoryWithAttributes(data: {
         slug: data.slug,
         image: imageUrl,
         attributes: {
-          create: data.newAttributes || [],
+          create: data.attributes || [],
         },
       },
     });
@@ -69,6 +56,7 @@ export async function getCategoryForEdit(id: string) {
       image: true,
       attributes: {
         select: {
+          id: true,
           name: true,
           slug: true,
         },
@@ -84,6 +72,7 @@ export async function getCategoryForEdit(id: string) {
     slug: cat.slug,
     image: cat.image ?? undefined,
     existingToEditAttributes: cat.attributes.map((attr) => ({
+      id: attr.id,
       name: attr.name,
       slug: attr.slug,
     })),
@@ -95,7 +84,7 @@ export async function updateCategoryWithAttributes(data: {
   name: string;
   slug: string;
   image?: File | string;
-  newAttributes?: { name: string; slug: string }[];
+  attributes?: { id?: string; name: string; slug: string }[];
 }) {
   try {
     await requireAdminEntryAction();
@@ -111,10 +100,35 @@ export async function updateCategoryWithAttributes(data: {
       image = data.image;
     }
 
-    // Delete all existing attributes for this category and recreate
-    // This is safe because Attribute.categoryId is a direct FK — they're owned by this category
+    const submittedAttributes = data.attributes || [];
+
+    // IDs still present in the form — these are kept as-is
+    const submittedExistingIds = submittedAttributes
+      .filter((a) => a.id)
+      .map((a) => a.id!);
+
+    // No id → brand new attribute
+    const toCreate = submittedAttributes
+      .filter((a) => !a.id)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .map(({ id, ...rest }) => rest);
+
+    // Fetch current attribute IDs from DB for this category
+    const existingAttributes = await prisma.attribute.findMany({
+      where: { categoryId: data.id },
+      select: { id: true },
+    });
+
+    // Attributes removed from the form → delete them (cascades to their AttributeOptions)
+    const toDeleteIds = existingAttributes
+      .map((a) => a.id)
+      .filter((id) => !submittedExistingIds.includes(id));
+
     await prisma.$transaction([
-      prisma.attribute.deleteMany({ where: { categoryId: data.id } }),
+      ...(toDeleteIds.length > 0
+        ? [prisma.attribute.deleteMany({ where: { id: { in: toDeleteIds } } })]
+        : []),
+
       prisma.category.update({
         where: { id: data.id },
         data: {
@@ -122,7 +136,7 @@ export async function updateCategoryWithAttributes(data: {
           slug: data.slug,
           image,
           attributes: {
-            create: data.newAttributes || [],
+            create: toCreate,
           },
         },
       }),

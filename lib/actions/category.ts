@@ -82,7 +82,7 @@ export async function getSubCategoryMetadata(slug: string) {
     JSON.stringify({
       name: subCategory.name,
       filters,
-    })
+    }),
   );
 }
 
@@ -91,13 +91,13 @@ export async function getSubCategoryProducts(
   subCategoryId: string,
   sort: string,
   userSelectedFilters: Record<string, string[]>,
-  page: number
+  page: number,
 ) {
   const skip = (page - 1) * RES_PER_PAGE;
   const orderBy = sortProducts(sort || "newest");
   const where = buildProductFilterWhereClause(
     subCategoryId,
-    userSelectedFilters
+    userSelectedFilters,
   );
 
   // Get both products and total count in parallel

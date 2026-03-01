@@ -31,6 +31,7 @@ const formSchema = z.object({
   newAttributes: z
     .array(
       z.object({
+        id: z.string().optional(),
         name: z.string().optional(),
         slug: z.string().optional(),
       }),
@@ -42,9 +43,10 @@ const formSchema = z.object({
 type CategoryFormValues = z.infer<typeof formSchema>;
 
 const preparePayload = (values: CategoryFormValues) => {
-  const newAttributes = (values.newAttributes || [])
+  const attributes = (values.newAttributes || [])
     .filter((attr) => attr.name?.trim())
     .map((attr) => ({
+      id: attr.id,
       name: attr.name!,
       slug: getSlug(attr.name!, { lang: "ar" }),
     }));
@@ -52,7 +54,7 @@ const preparePayload = (values: CategoryFormValues) => {
   return {
     name: values.name,
     slug: getSlug(values.name, { lang: "ar" }),
-    newAttributes,
+    attributes,
     image: values.image,
   };
 };
@@ -66,6 +68,7 @@ export default function CategoryForm({
     slug: string;
     image?: string;
     existingToEditAttributes: Array<{
+      id: string;
       name: string;
       slug: string;
     }>;
@@ -228,7 +231,7 @@ export default function CategoryForm({
             <Button
               type="button"
               variant="outline"
-              onClick={() => append({ name: "", slug: "" })}
+              onClick={() => append({ id: undefined, name: "", slug: "" })}
             >
               <PlusCircle className="w-4 h-4 mr-2" />
               أضف خاصية

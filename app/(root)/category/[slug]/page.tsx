@@ -10,10 +10,8 @@ export default async function CategoryPage(props: {
   const { slug } = await props.params;
 
   const subcategories = (await getSubcategoriesByCategorySlug(
-    slug
+    slug,
   )) as SubCategory[];
-
-  console.log(subcategories);
 
   return (
     <div className="p-8">

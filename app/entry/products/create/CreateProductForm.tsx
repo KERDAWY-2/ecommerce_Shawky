@@ -59,7 +59,6 @@ export default function CreateProductForm({
   });
 
   const router = useRouter();
-  console.log(productToEdit);
 
   // Handle name change - auto generate slug
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
