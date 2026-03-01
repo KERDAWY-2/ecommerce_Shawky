@@ -78,7 +78,7 @@ export default function SubCategoryForm() {
     const res = editSubCategory
       ? await createOrUpdateSubCategory(
           { ...payload, id: editSubCategory.id },
-          true
+          true,
         )
       : await createOrUpdateSubCategory(payload);
 
@@ -178,8 +178,8 @@ export default function SubCategoryForm() {
           {form.formState.isSubmitting
             ? "جاري الحفظ..."
             : editSubCategory
-            ? "تحديث الفئة الفرعية"
-            : "إنشاء الفئة الفرعية"}
+              ? "تحديث الفئة الفرعية"
+              : "إنشاء الفئة الفرعية"}
         </Button>
       </form>
     </Form>
