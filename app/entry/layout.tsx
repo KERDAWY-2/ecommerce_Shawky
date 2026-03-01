@@ -16,7 +16,7 @@ export default function EntryLayout({
           <div className="flex items-center h-16 px-4">
             <Link href="/" className="w-22">
               <Image
-                src="/images/shawky_logo.png"
+                src="/images/Shawky_logo.png"
                 height={220}
                 width={220}
                 alt={APP_NAME}

@@ -19,13 +19,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 import getSlug from "speakingurl";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
   createCategoryWithAttributes,
@@ -38,11 +31,9 @@ const formSchema = z.object({
   newAttributes: z
     .array(
       z.object({
-        isNew: z.boolean(),
         name: z.string().optional(),
         slug: z.string().optional(),
-        existingId: z.string().optional(),
-      })
+      }),
     )
     .optional(),
   image: z.union([z.string().url(), z.custom<File>()]).optional(),
@@ -51,15 +42,8 @@ const formSchema = z.object({
 type CategoryFormValues = z.infer<typeof formSchema>;
 
 const preparePayload = (values: CategoryFormValues) => {
-  const attributes = values.newAttributes || [];
-
-  const existingAttributeIds = attributes
-    .filter((attr) => !attr.isNew && attr.existingId)
-    .map((attr) => attr.existingId!)
-    .filter(Boolean);
-
-  const newAttributes = attributes
-    .filter((attr) => attr.isNew && attr.name?.trim())
+  const newAttributes = (values.newAttributes || [])
+    .filter((attr) => attr.name?.trim())
     .map((attr) => ({
       name: attr.name!,
       slug: getSlug(attr.name!, { lang: "ar" }),
@@ -68,27 +52,22 @@ const preparePayload = (values: CategoryFormValues) => {
   return {
     name: values.name,
     slug: getSlug(values.name, { lang: "ar" }),
-    existingAttributeIds,
     newAttributes,
     image: values.image,
   };
 };
 
 export default function CategoryForm({
-  attributes,
   category,
 }: {
-  attributes: { id: string; name: string }[];
   category?: {
     id: string;
     name: string;
     slug: string;
     image?: string;
     existingToEditAttributes: Array<{
-      isNew: boolean;
       name: string;
       slug: string;
-      existingId: string;
     }>;
   };
 }) {
@@ -120,8 +99,10 @@ export default function CategoryForm({
 
   const handleAttributeNameChange = (index: number, name: string) => {
     if (name?.trim()) {
-      const slug = getSlug(name, { lang: "ar" });
-      form.setValue(`newAttributes.${index}.slug`, slug);
+      form.setValue(
+        `newAttributes.${index}.slug`,
+        getSlug(name, { lang: "ar" }),
+      );
     }
   };
 
@@ -209,80 +190,33 @@ export default function CategoryForm({
             {fields.map((field, index) => (
               <div key={field.id} className="grid grid-cols-12 gap-4 items-end">
                 <div className="col-span-10">
-                  {form.watch(`newAttributes.${index}.isNew`) ? (
-                    <FormField
-                      control={form.control}
-                      name={`newAttributes.${index}.name`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>اسم الخاصية (جديد)</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="مثال: اللون"
-                              {...field}
-                              onChange={(e) => {
-                                field.onChange(e);
-                                handleAttributeNameChange(
-                                  index,
-                                  e.target.value
-                                );
-                              }}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  ) : (
-                    <FormField
-                      control={form.control}
-                      name={`newAttributes.${index}.existingId`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>اختر خاصية موجودة</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            value={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="اختر خاصية" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {attributes.map((attr) => (
-                                <SelectItem key={attr.id} value={attr.id}>
-                                  {attr.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  )}
+                  <FormField
+                    control={form.control}
+                    name={`newAttributes.${index}.name`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>اسم الخاصية</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="مثال: اللون"
+                            {...field}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              handleAttributeNameChange(index, e.target.value);
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
 
-                <div className="col-span-2 flex gap-1">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      const isNew = form.watch(`newAttributes.${index}.isNew`);
-                      form.setValue(`newAttributes.${index}.isNew`, !isNew);
-                      form.setValue(`newAttributes.${index}.name`, "");
-                      form.setValue(`newAttributes.${index}.existingId`, "");
-                      form.setValue(`newAttributes.${index}.slug`, "");
-                    }}
-                  >
-                    {form.watch(`newAttributes.${index}.isNew`)
-                      ? "اختر"
-                      : "جديد"}
-                  </Button>
+                <div className="col-span-2">
                   <Button
                     type="button"
                     variant="destructive"
+                    className="w-full"
                     onClick={() => remove(index)}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -294,9 +228,7 @@ export default function CategoryForm({
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                append({ name: "", isNew: false, slug: "", existingId: "" })
-              }
+              onClick={() => append({ name: "", slug: "" })}
             >
               <PlusCircle className="w-4 h-4 mr-2" />
               أضف خاصية

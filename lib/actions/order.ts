@@ -6,7 +6,6 @@ import { OrderItem, ShippingAddress } from "@/types";
 import { getCart } from "./cart";
 import { revalidatePath } from "next/cache";
 import { RES_PER_PAGE } from "../constants";
-import { getFuzzyMatches } from "../utils";
 import { updateProfileSchema } from "../validators";
 import { requireAdminAction } from "../auth-guard";
 
@@ -268,42 +267,33 @@ export async function updateOrderToDelevierd(orderId: string) {
 export async function getAllAdminOrders(
   page: number,
   query: string,
-  limit = RES_PER_PAGE
+  limit = RES_PER_PAGE,
 ) {
   await requireAdminAction();
 
-  const normalized = query?.trim().toLowerCase();
   const skip = (page - 1) * limit;
 
-  let where = {};
+  const normalized = query?.trim();
 
-  if (normalized && normalized !== "all") {
-    const orders = await prisma.order.findMany({
-      include: { user: { select: { name: true, phoneNumber: true } } },
-    });
+  const where =
+    normalized && normalized !== "all"
+      ? {
+          user: {
+            name: { contains: normalized },
+          },
+        }
+      : {};
 
-    const userNames = orders.map((o) => ({ name: o.user.name }));
-    const { matchedValues } = getFuzzyMatches(userNames, "name", normalized);
-
-    where = {
-      user: {
-        name: {
-          in:
-            matchedValues.length > 0 ? matchedValues : ["###___NO_MATCH___###"],
-        },
-      },
-    };
-  }
-
-  const orders = await prisma.order.findMany({
-    where,
-    take: limit,
-    skip,
-    orderBy: { createdAt: "desc" },
-    include: { user: { select: { name: true } } },
-  });
-
-  const ordersCount = await prisma.order.count({ where });
+  const [orders, ordersCount] = await prisma.$transaction([
+    prisma.order.findMany({
+      where,
+      take: limit,
+      skip,
+      orderBy: { createdAt: "desc" },
+      include: { user: { select: { name: true } } },
+    }),
+    prisma.order.count({ where }),
+  ]);
 
   return {
     orders: JSON.parse(JSON.stringify(orders)),

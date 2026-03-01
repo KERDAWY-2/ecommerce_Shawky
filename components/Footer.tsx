@@ -41,7 +41,7 @@ export default function YellowThemedFooter() {
           <div className="space-y-6">
             <div>
               <Image
-                src="/images/shawky_logo.png"
+                src="/images/Shawky_logo.png"
                 alt="Shawky Group Logo"
                 width={160}
                 height={50}
